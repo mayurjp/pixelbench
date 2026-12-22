@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixelbench: Free Sprite, Pixel Art &amp; Store Image Tools for Game Makers</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Free browser tools for indie game makers: slice AI sprite sheets into clean frames, and turn any image into pixel art with retro palettes, and make every store icon and thumbnail size from one image. No sign-up, no uploads.">
+<style>
+:root{--bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;--accent:#5eead4;--accent-ink:#06201c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.top{height:56px;display:flex;align-items:center;gap:22px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:16px}
+.top nav{display:flex;gap:4px}
+.top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;font-size:14px}
+.top nav a:hover{color:var(--text)}
+.hero{max-width:1100px;margin:0 auto;padding:64px 22px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 16px}
+.lead{color:#c7ccd8;font-size:18px;max-width:34em;margin:0 0 26px}
+.cta{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;padding:12px 20px;border-radius:9px}
+.art{width:100%;image-rendering:pixelated;border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.tools{max-width:1100px;margin:0 auto;padding:10px 22px 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.tool{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;transition:border-color .15s}
+.tool:hover{border-color:var(--accent)}
+.tool h2{margin:0 0 8px;font-size:22px}
+.tool p{margin:0 0 14px;color:#c7ccd8}
+.tool ul{margin:0 0 16px;padding-left:18px;color:var(--muted);font-size:14px}
+.tool .go{color:var(--accent);font-weight:600}
+.why{max-width:1100px;margin:0 auto;padding:0 22px 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.why div{border-top:2px solid var(--line);padding-top:14px}
+.why b{display:block;margin-bottom:4px}
+.why span{color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var(--muted);font-size:13px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:40px}.top nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo">▦</span>Pixelbench</a>
+  <nav>
+    <a href="sprite-slicer/index.html">Sprite Slicer</a>
+    <a href="pixel-art/index.html">Pixel Art Converter</a>
+    <a href="store-images/index.html">Store Image Kit</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Free sprite and pixel art tools for game makers</h1>
+    <p class="lead">Turn AI art and photos into game-ready sprites in seconds. Everything runs in your browser: no sign-up, no uploads, no waiting.</p>
+    <a class="cta" href="sprite-slicer/index.html">Open the Sprite Slicer</a>
+  </div>
+  <canvas class="art" id="art" width="96" height="64" aria-label="Pixel art landscape"></canvas>
+</section>
+
+<section class="tools">
+  <a class="tool" href="sprite-slicer/index.html">
+    <h2>Sprite Sheet Slicer</h2>
+    <p>Clean up AI-generated sprite sheets and cut them into evenly sized frames.</p>
+    <ul>
+      <li>Removes solid backgrounds and color halos</li>
+      <li>Auto-detects frames, even with uneven spacing</li>
+      <li>Snaps to 16–256 px cells with feet lined up</li>
+      <li>Exports a PNG sheet, a ZIP of frames, or a JSON atlas</li>
+    </ul>
+    <span class="go">Open tool →</span>
+  </a>
+  <a class="tool" href="pixel-art/index.html">
+    <h2>Pixel Art Converter</h2>
+    <p>Turn any photo or illustration into crisp pixel art.</p>
+    <ul>
+      <li>Any width from 8 to 320 pixels</li>
+      <li>Automatic palettes or PICO-8, Sweetie 16 and more</li>
+      <li>Retro ordered dithering or smooth error diffusion</li>
+      <li>Exports a PNG at any scale plus .gpl and .hex palettes</li>
+    </ul>
+    <span class="go">Open tool →</span>
+  </a>
+  <a class="tool" href="store-images/index.html">
+    <h2>Store Image Kit</h2>
+    <p>Make every icon and thumbnail your game needs from one piece of key art.</p>
+    <ul>
+      <li>Roblox, Steam, itch.io, Google Play, App Store, YouTube</li>
+      <li>Keeps your character in view in every crop</li>
+      <li>Adds your title in a game-style font, or your logo</li>
+      <li>Downloads every size at once in a ZIP</li>
+    </ul>
+    <span class="go">Open tool →</span>
+  </a>
+</section>
+
+<section class="why">
+  <div><b>Private by design</b><span>Your images are processed on your own device and never uploaded.</span></div>
+  <div><b>Made for real engines</b><span>Exports work with Unity, Godot, Phaser, GameMaker and Roblox.</span></div>
+  <div><b>Instant</b><span>No accounts or queues. Drop an image and see the result while you move the sliders.</span></div>
+</section>
+
+<footer>Pixelbench · free tools for game makers</footer>
+
+<script>
+{
+  // Small pixel-art landscape drawn at 96×64 and scaled up with CSS.
+  const c = document.getElementById('art'), x = c.getContext('2d'), W = 96, H = 64;
+  const sky = ['#1b1847', '#3a2560', '#6b3270', '#a8466f', '#e0645f', '#f59a62', '#ffc77a'];
+  sky.forEach((col, i) => { x.fillStyle = col; x.fillRect(0, i * 6, W, 6); });
+  x.fillStyle = '#fff3c4';
+  for (let y = -6; y <= 6; y++) for (let xx = -6; xx <= 6; xx++) if (xx * xx + y * y <= 36) x.fillRect(62 + xx, 34 + y, 1, 1);
+  const ridge = (base, amp, seed, col) => {
+    x.fillStyle = col;
+    for (let i = 0; i < W; i++) {
+      const top = Math.round(base - amp * (Math.sin(i / 9 + seed) * 0.6 + Math.sin(i / 4 + seed * 2) * 0.3));
+      x.fillRect(i, top, 1, 42 - top);
+    }
+  };
+  ridge(30, 8, 1.2, '#5b3768'); ridge(35, 6, 3.9, '#3a2352'); ridge(39, 4, 2.4, '#22163a');
+  ['#f08a63', '#a2507a', '#6c3a6e', '#3d2758', '#22183f', '#141231'].forEach((col, i) => { x.fillStyle = col; x.fillRect(0, 42 + i * 4, W, 4); });
+  x.fillStyle = '#ffe9a8';
+  for (let i = 0; i < 9; i++) { const half = 7 - Math.floor(i * 0.7); x.fillRect(62 - half + (i % 2), 43 + i * 2, half * 2, 1); }
+  x.fillStyle = '#120c22';
+  x.fillRect(18, 47, 14, 2); x.fillRect(20, 49, 10, 1); x.fillRect(24, 38, 1, 9);
+  for (let i = 0; i < 7; i++) x.fillRect(25, 39 + i, Math.ceil(i * 0.8), 1);
+}
+</script>
+</body>
+</html>

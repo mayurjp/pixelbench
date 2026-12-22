@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprite Sheet Slicer &amp; Background Remover | Pixelbench</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Turn AI-generated or messy sprite images into clean, game-ready sprite sheets. Remove backgrounds, auto-detect frames, snap to 32/64/128 grids, preview animations and export PNG, ZIP or JSON atlas. Runs 100% in your browser.">
+<meta property="og:title" content="Sprite Sheet Slicer & Cleaner | Pixelbench">
+<meta property="og:description" content="Clean AI sprite art into game-ready sprite sheets in seconds. Free, private, in-browser.">
+<style>
+:root{
+  --bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;
+  --accent:#5eead4;--accent-ink:#06201c;--warn:#f87171;--radius:10px;
+  --checker:conic-gradient(#2b303b 25%,#20242d 0 50%,#2b303b 0 75%,#20242d 0) 0 0/16px 16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.top{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top{gap:22px}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none}
+.top nav{display:flex;gap:4px;flex:1}
+.top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
+.top nav a:hover{color:var(--text)}
+.top nav a[aria-current]{color:var(--text);background:var(--panel2)}
+.about a{color:var(--accent)}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:16px}
+.tag{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 7px}
+.top-actions{display:flex;gap:8px}
+.btn,button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover,button:hover{border-color:#3a4150}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.primary:hover{filter:brightness(1.07);border-color:var(--accent)}
+.small{padding:4px 9px;font-size:12.5px}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.app{display:grid;grid-template-columns:290px 1fr 320px;height:calc(100vh - 56px);min-height:560px}
+.panel{background:var(--panel);overflow-y:auto;padding:6px 16px 20px}
+.controls{border-right:1px solid var(--line)}
+.right{border-left:1px solid var(--line)}
+.group{padding:12px 0;border-bottom:1px solid var(--line)}
+.group:last-child{border-bottom:0}
+h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 10px;display:flex;align-items:center;gap:8px}
+.n{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--text);font-size:11px;letter-spacing:0}
+.field{display:block;margin:9px 0;color:var(--muted);font-size:12.5px}
+.field output{float:right;color:var(--text);font-variant-numeric:tabular-nums}
+.field select,.field input[type=number],.field input[type=text]{display:block;width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.field input[type=range]{display:block;width:100%;margin-top:6px;accent-color:var(--accent)}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0}
+label.row{cursor:pointer;font-size:13px}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);cursor:pointer}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .field{margin:4px 0}
+.hint{font-size:12px;color:var(--muted);margin:6px 0}
+.stage{display:flex;flex-direction:column;min-width:0}
+.stage-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.stage-bar select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 6px}
+.stage-bar .grow{flex:1}
+.viewport{flex:1;overflow:auto;display:flex;padding:16px;position:relative}
+#view{margin:auto;flex-shrink:0;image-rendering:pixelated;background:var(--checker);box-shadow:0 0 0 1px var(--line);display:none}
+body.loaded #view{display:block}
+body.picking #view{cursor:crosshair}
+.empty{position:absolute;inset:16px;border:2px dashed var(--line);border-radius:14px;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted)}
+.empty[hidden]{display:none}
+.empty strong{color:var(--text);font-size:18px}
+body.dragging .empty,body.dragging .viewport{border-color:var(--accent);background:rgba(94,234,212,.05)}
+.pv-wrap{display:grid;place-items:center;min-height:200px;border-radius:var(--radius);background:var(--panel2);border:1px solid var(--line);padding:10px}
+#pv{image-rendering:pixelated;background:var(--checker)}
+.pv-controls{display:flex;gap:6px;align-items:center;margin-top:8px}
+.pv-controls .grow{flex:1;text-align:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.thumb{position:relative;padding:0;aspect-ratio:1;border-radius:7px;overflow:hidden;background:var(--checker);border:2px solid var(--accent);display:block}
+.thumb canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;display:block}
+.thumb span{position:absolute;left:3px;top:1px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000}
+.thumb.off{border-color:var(--warn);opacity:.35}
+.export-btns{display:grid;gap:8px;margin-top:8px}
+.export-btns button{justify-content:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#232834;border:1px solid var(--line);padding:9px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about{max-width:860px;margin:0 auto;padding:56px 22px 70px;color:#c7ccd8}
+.about h2{color:var(--text);font-size:24px;margin:34px 0 10px}
+.about h2:first-child{margin-top:0}
+.about ol,.about ul{padding-left:20px}
+.about li{margin:5px 0}
+.about details{border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.about summary{cursor:pointer;color:var(--text);font-weight:600}
+footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var(--muted);font-size:12.5px}
+@media (max-width:1050px){
+  .top nav{display:none}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{min-height:60vh;order:-1}
+  .controls,.right{border:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><span class="logo">▦</span>Pixelbench</a>
+  <nav>
+    <a href="../sprite-slicer/index.html" aria-current="page">Sprite Slicer</a>
+    <a href="../pixel-art/index.html">Pixel Art Converter</a>
+    <a href="../store-images/index.html">Store Image Kit</a>
+  </nav>
+  <div class="top-actions">
+    <button id="btnDemo">Try demo sheet</button>
+    <label class="btn primary">Open image<input type="file" id="file" accept="image/*" hidden></label>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="panel controls">
+    <section class="group">
+      <h3><span class="n">1</span>Remove background</h3>
+      <label class="row"><input type="checkbox" id="bgOn" data-stage="0" checked>Remove background color</label>
+      <div class="row">
+        <input type="color" id="keyColor" value="#ff00ff" data-stage="0" title="Background color">
+        <button id="btnPick" class="small" title="Click a background pixel in the image">Pick from image</button>
+        <button id="btnAutoKey" class="small">Auto</button>
+      </div>
+      <label class="field">Tolerance <output id="tolOut">15</output><input type="range" id="tol" min="0" max="100" value="15" data-stage="0"></label>
+      <label class="field">Mode
+        <select id="bgMode" data-stage="0">
+          <option value="edges">Only areas touching the edges (safer)</option>
+          <option value="all">Every matching pixel</option>
+        </select>
+      </label>
+      <label class="row"><input type="checkbox" id="defringe" data-stage="0" checked>Remove 1px color halo</label>
+      <label class="field">Drop faint pixels below alpha <output id="alphaCutOut">0</output><input type="range" id="alphaCut" min="0" max="254" value="0" data-stage="0"></label>
+    </section>
+
+    <section class="group">
+      <h3><span class="n">2</span>Find frames</h3>
+      <label class="field">Method
+        <select id="sliceMode" data-stage="1">
+          <option value="auto">Auto-detect sprites</option>
+          <option value="grid">Fixed grid</option>
+        </select>
+      </label>
+      <div id="autoOpts">
+        <label class="field">Merge parts closer than <output id="mergeDistOut">6</output> px<input type="range" id="mergeDist" min="0" max="40" value="6" data-stage="1"></label>
+        <label class="field">Ignore specks smaller than <output id="minPxOut">12</output> px<input type="range" id="minPx" min="1" max="400" value="12" data-stage="1"></label>
+      </div>
+      <div id="gridOpts" hidden>
+        <div class="pair">
+          <label class="field">Columns<input type="number" id="gCols" min="1" max="64" value="4" data-stage="1"></label>
+          <label class="field">Rows<input type="number" id="gRows" min="1" max="64" value="1" data-stage="1"></label>
+          <label class="field">Offset X<input type="number" id="gOffX" min="0" value="0" data-stage="1"></label>
+          <label class="field">Offset Y<input type="number" id="gOffY" min="0" value="0" data-stage="1"></label>
+          <label class="field">Gap X<input type="number" id="gGapX" min="0" value="0" data-stage="1"></label>
+          <label class="field">Gap Y<input type="number" id="gGapY" min="0" value="0" data-stage="1"></label>
+        </div>
+        <label class="row"><input type="checkbox" id="skipEmpty" data-stage="1" checked>Skip empty cells</label>
+        <div class="row"><button id="btnGuess" class="small">Guess grid from image</button><span class="hint" id="gInfo"></span></div>
+      </div>
+      <p class="hint">Click a frame in the image to leave it out.</p>
+    </section>
+
+    <section class="group">
+      <h3><span class="n">3</span>Output cells</h3>
+      <label class="field">Cell size
+        <select id="cellPreset">
+          <option value="16">16 × 16</option>
+          <option value="32">32 × 32</option>
+          <option value="64" selected>64 × 64</option>
+          <option value="128">128 × 128</option>
+          <option value="256">256 × 256</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <div class="pair">
+        <label class="field">Width<input type="number" id="cellW" min="1" max="2048" value="64" data-stage="2"></label>
+        <label class="field">Height<input type="number" id="cellH" min="1" max="2048" value="64" data-stage="2"></label>
+      </div>
+      <label class="field">Scaling
+        <select id="scaleMode" data-stage="2">
+          <option value="fit">Fit to cell (same scale for every frame)</option>
+          <option value="int">Pixel-perfect (whole-number scale)</option>
+          <option value="none">Keep original size</option>
+        </select>
+      </label>
+      <label class="field">Align
+        <select id="align" data-stage="2">
+          <option value="bottom">Trim, then bottom-center (feet line up)</option>
+          <option value="center">Trim, then center</option>
+          <option value="keep">Keep position inside frame</option>
+        </select>
+      </label>
+      <label class="field">Resampling
+        <select id="smooth" data-stage="2">
+          <option value="auto">Auto (sharp when enlarging, smooth when shrinking)</option>
+          <option value="pixel">Sharp pixels</option>
+          <option value="smooth">Smooth</option>
+        </select>
+      </label>
+      <label class="field">Padding <output id="padOut">0</output> px<input type="range" id="pad" min="0" max="16" value="0" data-stage="2"></label>
+      <div class="row">
+        <label class="row" style="margin:0"><input type="checkbox" id="outlineOn" data-stage="2">1px outline</label>
+        <input type="color" id="outlineColor" value="#111111" data-stage="2">
+      </div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-bar">
+      <span>Zoom</span>
+      <select id="zoom">
+        <option value="fit" selected>Fit</option>
+        <option value="1">100%</option><option value="2">200%</option><option value="4">400%</option>
+      </select>
+      <span class="grow"></span>
+      <span id="stats">No image loaded</span>
+    </div>
+    <div class="viewport" id="viewport">
+      <canvas id="view"></canvas>
+      <div class="empty" id="empty">
+        <strong>Drop a sprite image here</strong>
+        <span>or click <b>Open image</b>, paste with Ctrl+V, or try the demo sheet.</span>
+        <span>PNG, JPG or WebP. Your images never leave this browser.</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel right">
+    <section class="group">
+      <h3>Animation preview</h3>
+      <div class="pv-wrap"><canvas id="pv" width="64" height="64"></canvas></div>
+      <div class="pv-controls">
+        <button id="pvPrev" class="small" title="Previous frame">◀</button>
+        <button id="pvPlay" class="small" title="Play / pause (Space)">❚❚</button>
+        <button id="pvNext" class="small" title="Next frame">▶</button>
+        <span class="grow" id="pvInfo">0 / 0</span>
+      </div>
+      <label class="field">Speed <output id="fpsOut">8</output> fps<input type="range" id="fps" min="1" max="30" value="8"></label>
+      <label class="row"><input type="checkbox" id="pingpong">Ping-pong loop</label>
+    </section>
+
+    <section class="group">
+      <h3>Frames <span id="frameCount" style="text-transform:none;letter-spacing:0"></span></h3>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="group">
+      <h3>Export</h3>
+      <div class="pair">
+        <label class="field">File name<input type="text" id="baseName" value="sprite"></label>
+        <label class="field">Sheet columns<input type="number" id="sheetCols" min="0" max="64" value="0" title="0 = automatic"></label>
+      </div>
+      <div class="export-btns">
+        <button id="btnSheet" class="primary">Download sprite sheet (PNG)</button>
+        <button id="btnZip">Download everything (ZIP)</button>
+        <button id="btnJson">Download JSON atlas</button>
+      </div>
+      <p class="hint">The ZIP holds every frame as its own PNG, plus the sheet and a JSON atlas that Phaser, PixiJS and similar engines load directly.</p>
+    </section>
+  </aside>
+</main>
+
+<section class="about">
+  <h2>Turn AI sprite art into a game-ready sprite sheet</h2>
+  <p>AI image tools are great at drawing characters, but their sprite sheets are rarely usable as they are: the background is a solid color instead of transparent, frames are different sizes, and nothing lines up with a grid. The Sprite Sheet Slicer fixes all of that in a few seconds, right in your browser.</p>
+  <ol>
+    <li><b>Remove the background.</b> The background color is detected automatically. Raise the tolerance if some of it is left behind.</li>
+    <li><b>Find the frames.</b> Auto-detect finds each sprite even when the spacing is uneven. For sheets that already sit on a grid, choose Fixed grid.</li>
+    <li><b>Snap to a cell size.</b> Every frame is scaled by the same amount and lined up by the feet, so the animation doesn't wobble.</li>
+    <li><b>Preview and export.</b> Check the loop at any speed, then download a PNG sheet, a ZIP of frames, or a JSON atlas.</li>
+  </ol>
+  <h2>Works with your engine</h2>
+  <ul>
+    <li><b>Unity:</b> import the sheet, set Sprite Mode to Multiple, and slice by cell size.</li>
+    <li><b>Godot:</b> use the sheet with an AnimatedSprite2D, or set Hframes and Vframes on a Sprite2D.</li>
+    <li><b>Phaser and PixiJS:</b> load the PNG together with the JSON atlas.</li>
+    <li><b>Roblox:</b> upload the sheet and step through frames with ImageRectOffset and ImageRectSize.</li>
+  </ul>
+  <h2>FAQ</h2>
+  <details><summary>Are my images uploaded anywhere?</summary><p>No. Everything happens on your own device, and your files are never sent to a server.</p></details>
+  <details><summary>Some of the background is still visible around my sprite.</summary><p>Raise the tolerance slider, or click <i>Pick from image</i> and click the leftover color. JPG images often have a slightly noisy background, which needs a higher tolerance.</p></details>
+  <details><summary>Part of my sprite was erased.</summary><p>Keep the mode on "Only areas touching the edges" and lower the tolerance. That mode only removes background connected to the image border, so matching colors inside the sprite are kept.</p></details>
+  <details><summary>A sword or effect got split into its own frame.</summary><p>Raise <i>Merge parts closer than</i> until the pieces join, or click the extra box in the image to leave it out.</p></details>
+  <p>Want a retro look? Run your art through the <a href="../pixel-art/index.html">Pixel Art Converter</a> first to shrink it onto a true pixel grid with a matching palette.</p>
+</section>
+<footer>Pixelbench · free tools for game makers · runs entirely in your browser</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+const src = document.createElement('canvas');
+const sctx = src.getContext('2d', { willReadFrequently: true });
+const work = document.createElement('canvas');
+const wctx = work.getContext('2d', { willReadFrequently: true });
+
+let hasImage = false;
+let workData = null;      // ImageData after background removal
+let boxes = [];           // detected frames {x,y,w,h,on}
+let frames = [];          // output canvases, one per box
+let keyColor = [255, 0, 255];
+let picking = false;
+let viewScale = 1;
+let lastScale = 1;
+let disabledKeys = new Set();
+
+/* ---------- helpers ---------- */
+const hex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+const hexToRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const clampInt = (v, lo, hi, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const boxKey = b => `${b.x},${b.y},${b.w},${b.h}`;
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- loading ---------- */
+function loadBlob(blob) {
+  if (!blob || !/^image\//.test(blob.type)) { toast('Please choose an image file (PNG, JPG or WebP).'); return; }
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => { URL.revokeObjectURL(url); setSource(img, blob.name); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('Could not read that image.'); };
+  img.src = url;
+}
+
+function setSource(img, name) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) { toast('That image is empty.'); return; }
+  if (w * h > 16_777_216) { toast('Image is too large (16 megapixels max).'); return; }
+  src.width = w; src.height = h;
+  sctx.clearRect(0, 0, w, h);
+  sctx.drawImage(img, 0, 0);
+  if (name) $('baseName').value = name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_').slice(0, 40) || 'sprite';
+  hasImage = true;
+  $('empty').hidden = true;
+  document.body.classList.add('loaded');
+  disabledKeys = new Set();
+  autoKey(true);
+  schedule(0);
+}
+
+function autoKey(quiet) {
+  if (!hasImage) return;
+  const w = src.width, h = src.height, p = sctx.getImageData(0, 0, w, h).data;
+  const counts = new Map(); let clear = 0, total = 0;
+  const sample = (x, y) => {
+    const i = (y * w + x) * 4; total++;
+    if (p[i + 3] < 16) { clear++; return; }
+    const k = (p[i] >> 3) << 10 | (p[i + 1] >> 3) << 5 | (p[i + 2] >> 3);
+    const e = counts.get(k);
+    if (e) e.n++; else counts.set(k, { n: 1, r: p[i], g: p[i + 1], b: p[i + 2] });
+  };
+  for (let x = 0; x < w; x++) { sample(x, 0); if (h > 1) sample(x, h - 1); }
+  for (let y = 1; y < h - 1; y++) { sample(0, y); if (w > 1) sample(w - 1, y); }
+  if (clear > total * 0.5) {
+    $('bgOn').checked = false;
+    if (!quiet) toast('This image already has a transparent background.');
+    return;
+  }
+  let best = null;
+  for (const e of counts.values()) if (!best || e.n > best.n) best = e;
+  if (best) { keyColor = [best.r, best.g, best.b]; $('keyColor').value = hex(best.r, best.g, best.b); $('bgOn').checked = true; }
+}
+
+/* ---------- pipeline ---------- */
+let pending = 99, raf = 0;
+function schedule(stage) { pending = Math.min(pending, stage); if (!raf) raf = requestAnimationFrame(run); }
+function run() {
+  raf = 0;
+  if (!hasImage) { pending = 99; return; }
+  const s = pending; pending = 99;
+  if (s <= 0) removeBg();
+  if (s <= 1) detect();
+  if (s <= 2) buildFrames();
+  applyZoom();
+  drawView();
+  drawStrip();
+  updateStats();
+}
+
+function removeBg() {
+  const w = src.width, h = src.height;
+  const d = sctx.getImageData(0, 0, w, h), p = d.data;
+  if ($('bgOn').checked) {
+    const [kr, kg, kb] = keyColor;
+    const tol = +$('tol').value;
+    const max2 = (tol * 4.42) ** 2;
+    const dist2 = i => { const dr = p[i] - kr, dg = p[i + 1] - kg, db = p[i + 2] - kb; return dr * dr + dg * dg + db * db; };
+    const match = i => p[i + 3] === 0 || dist2(i) <= max2;
+    if ($('bgMode').value === 'all') {
+      for (let i = 0; i < p.length; i += 4) if (match(i)) p[i + 3] = 0;
+    } else {
+      const n = w * h, seen = new Uint8Array(n), stack = new Int32Array(n); let sp = 0;
+      const push = j => { if (!seen[j] && match(j * 4)) { seen[j] = 1; stack[sp++] = j; } };
+      for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+      while (sp) {
+        const j = stack[--sp]; p[j * 4 + 3] = 0;
+        const x = j % w;
+        if (x > 0) push(j - 1);
+        if (x < w - 1) push(j + 1);
+        if (j >= w) push(j - w);
+        if (j < n - w) push(j + w);
+      }
+    }
+    if ($('defringe').checked) {
+      const lim = (Math.max(tol, 8) * 4.42 * 2) ** 2;
+      const a = new Uint8Array(w * h);
+      for (let j = 0; j < a.length; j++) a[j] = p[j * 4 + 3] ? 1 : 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const j = y * w + x; if (!a[j]) continue;
+        const edge = (x > 0 && !a[j - 1]) || (x < w - 1 && !a[j + 1]) || (y > 0 && !a[j - w]) || (y < h - 1 && !a[j + w]);
+        if (edge && dist2(j * 4) <= lim) p[j * 4 + 3] = 0;
+      }
+    }
+  }
+  const cut = +$('alphaCut').value;
+  if (cut > 0) for (let i = 3; i < p.length; i += 4) if (p[i] < cut) p[i] = 0;
+  work.width = w; work.height = h;
+  wctx.putImageData(d, 0, 0);
+  workData = d;
+}
+
+function detect() {
+  const mode = $('sliceMode').value;
+  const found = mode === 'grid' ? detectGrid() : detectAuto().flat();
+  boxes = found.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h, on: !disabledKeys.has(boxKey(b)) }));
+}
+
+function isEmpty(b) {
+  const p = workData.data, w = work.width;
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (p[(y * w + x) * 4 + 3]) return false;
+  return true;
+}
+
+function gridGeometry() {
+  const W = work.width, H = work.height;
+  const cols = clampInt($('gCols').value, 1, 64, 1), rows = clampInt($('gRows').value, 1, 64, 1);
+  const ox = clampInt($('gOffX').value, 0, W, 0), oy = clampInt($('gOffY').value, 0, H, 0);
+  const gx = clampInt($('gGapX').value, 0, W, 0), gy = clampInt($('gGapY').value, 0, H, 0);
+  const cw = Math.floor((W - ox - gx * (cols - 1)) / cols), ch = Math.floor((H - oy - gy * (rows - 1)) / rows);
+  return { cols, rows, ox, oy, gx, gy, cw, ch };
+}
+
+function detectGrid() {
+  const g = gridGeometry();
+  if (g.cw < 1 || g.ch < 1) { $('gInfo').textContent = 'Grid does not fit the image'; return []; }
+  $('gInfo').textContent = `Cell ${g.cw} × ${g.ch} px`;
+  const out = [], skip = $('skipEmpty').checked;
+  for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+    const b = { x: g.ox + c * (g.cw + g.gx), y: g.oy + r * (g.ch + g.gy), w: g.cw, h: g.ch };
+    if (!skip || !isEmpty(b)) out.push(b);
+  }
+  return out;
+}
+
+// Returns rows of boxes in reading order.
+function detectAuto() {
+  const w = work.width, h = work.height, p = workData.data, n = w * h;
+  const seen = new Uint8Array(n), stack = new Int32Array(n);
+  let comps = [];
+  for (let s = 0; s < n; s++) {
+    if (seen[s] || !p[s * 4 + 3]) continue;
+    let sp = 0; stack[sp++] = s; seen[s] = 1;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1, cnt = 0;
+    while (sp) {
+      const j = stack[--sp], x = j % w, y = (j - x) / w; cnt++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx; if (xx < 0 || xx >= w) continue;
+          const k = yy * w + xx;
+          if (!seen[k] && p[k * 4 + 3]) { seen[k] = 1; stack[sp++] = k; }
+        }
+      }
+    }
+    comps.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cnt });
+  }
+  const minPx = +$('minPx').value;
+  // Noisy images can produce thousands of specks; drop them before the O(n²) merge.
+  if (comps.length > 3000) comps = comps.filter(c => c.cnt >= minPx);
+  if (comps.length > 3000) { toast('Too many separate shapes. Raise the tolerance or the speck filter.'); comps = comps.sort((a, b) => b.cnt - a.cnt).slice(0, 3000); }
+
+  const d = +$('mergeDist').value;
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < comps.length; i++) {
+      for (let j = i + 1; j < comps.length; j++) {
+        const a = comps[i], b = comps[j];
+        if (a.x - d <= b.x + b.w && b.x - d <= a.x + a.w && a.y - d <= b.y + b.h && b.y - d <= a.y + a.h) {
+          const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+          comps[i] = { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y, cnt: a.cnt + b.cnt };
+          comps.splice(j, 1); j = i; changed = true;
+        }
+      }
+    }
+  }
+  return groupRows(comps.filter(c => c.cnt >= minPx));
+}
+
+function groupRows(list) {
+  const sorted = [...list].sort((a, b) => (a.y + a.h / 2) - (b.y + b.h / 2));
+  const rows = [];
+  for (const b of sorted) {
+    const cy = b.y + b.h / 2;
+    const row = rows.find(r => cy >= r.top && cy <= r.bottom);
+    if (row) { row.items.push(b); row.top = Math.min(row.top, b.y); row.bottom = Math.max(row.bottom, b.y + b.h); }
+    else rows.push({ top: b.y, bottom: b.y + b.h, items: [b] });
+  }
+  return rows.map(r => r.items.sort((a, b) => a.x - b.x));
+}
+
+function contentRect(b) {
+  const p = workData.data, w = work.width;
+  let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+    if (p[(y * w + x) * 4 + 3]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+function buildFrames() {
+  const CW = clampInt($('cellW').value, 1, 2048, 64), CH = clampInt($('cellH').value, 1, 2048, 64);
+  const pad = Math.min(+$('pad').value, Math.floor((Math.min(CW, CH) - 1) / 2));
+  const align = $('align').value, mode = $('scaleMode').value;
+  const rects = boxes.map(b => align === 'keep' ? b : (contentRect(b) || b));
+  let maxW = 1, maxH = 1;
+  boxes.forEach((b, i) => { if (b.on) { maxW = Math.max(maxW, rects[i].w); maxH = Math.max(maxH, rects[i].h); } });
+  let s = Math.min((CW - 2 * pad) / maxW, (CH - 2 * pad) / maxH);
+  if (mode === 'int') s = s >= 1 ? Math.floor(s) : 1 / Math.ceil(1 / s);
+  else if (mode === 'none') s = 1;
+  lastScale = s;
+  const sm = $('smooth').value, smooth = sm === 'smooth' || (sm === 'auto' && s < 1);
+  const outline = $('outlineOn').checked ? hexToRgb($('outlineColor').value) : null;
+
+  frames = rects.map(r => {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const x = c.getContext('2d', { willReadFrequently: !!outline });
+    x.imageSmoothingEnabled = smooth;
+    if (smooth) x.imageSmoothingQuality = 'high';
+    const dw = Math.max(1, Math.round(r.w * s)), dh = Math.max(1, Math.round(r.h * s));
+    const dx = Math.round((CW - dw) / 2);
+    const dy = align === 'bottom' ? CH - pad - dh : Math.round((CH - dh) / 2);
+    x.drawImage(work, r.x, r.y, r.w, r.h, dx, dy, dw, dh);
+    if (outline) addOutline(c, x, outline);
+    return c;
+  });
+}
+
+function addOutline(c, x, [r, g, b]) {
+  const w = c.width, h = c.height, d = x.getImageData(0, 0, w, h), p = d.data;
+  const a = new Uint8Array(w * h);
+  for (let i = 0; i < a.length; i++) a[i] = p[i * 4 + 3] > 127 ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+    const i = y * w + xx; if (a[i]) continue;
+    if ((xx > 0 && a[i - 1]) || (xx < w - 1 && a[i + 1]) || (y > 0 && a[i - w]) || (y < h - 1 && a[i + w])) {
+      p[i * 4] = r; p[i * 4 + 1] = g; p[i * 4 + 2] = b; p[i * 4 + 3] = 255;
+    }
+  }
+  x.putImageData(d, 0, 0);
+}
+
+/* ---------- rendering ---------- */
+function applyZoom() {
+  if (!hasImage) return;
+  const v = $('view'), vp = $('viewport'), z = $('zoom').value;
+  let s;
+  if (z === 'fit') {
+    s = Math.min((vp.clientWidth - 32) / work.width, (vp.clientHeight - 32) / work.height);
+    s = Math.max(0.05, Math.min(s, 12));
+  } else s = +z;
+  viewScale = s;
+  v.style.width = Math.round(work.width * s) + 'px';
+  v.style.height = Math.round(work.height * s) + 'px';
+}
+
+function drawView() {
+  if (!hasImage) return;
+  const v = $('view');
+  if (v.width !== work.width || v.height !== work.height) { v.width = work.width; v.height = work.height; }
+  const c = v.getContext('2d');
+  c.clearRect(0, 0, v.width, v.height);
+  c.drawImage(work, 0, 0);
+  const lw = Math.max(1, 1.5 / viewScale), fs = Math.max(6, 11 / viewScale);
+  c.lineWidth = lw;
+  c.font = `600 ${fs}px system-ui, sans-serif`;
+  c.textBaseline = 'top';
+  boxes.forEach((b, i) => {
+    const col = b.on ? '#5eead4' : '#f87171';
+    c.strokeStyle = col;
+    c.setLineDash(b.on ? [] : [4 * lw, 3 * lw]);
+    c.strokeRect(b.x + lw / 2, b.y + lw / 2, b.w - lw, b.h - lw);
+    const label = String(i + 1), tw = c.measureText(label).width;
+    c.fillStyle = col;
+    c.fillRect(b.x, b.y, tw + 4 * lw, fs + 2 * lw);
+    c.fillStyle = '#06201c';
+    c.fillText(label, b.x + 2 * lw, b.y + lw);
+  });
+  c.setLineDash([]);
+}
+
+function drawStrip() {
+  const st = $('strip'); st.textContent = '';
+  frames.forEach((f, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'thumb' + (boxes[i].on ? '' : ' off');
+    btn.title = boxes[i].on ? `Frame ${i + 1}: click to leave out` : `Frame ${i + 1} (left out): click to include`;
+    const lab = document.createElement('span'); lab.textContent = i + 1;
+    btn.append(f, lab);
+    btn.onclick = () => toggleFrame(i);
+    st.append(btn);
+  });
+  const on = boxes.filter(b => b.on).length;
+  $('frameCount').textContent = boxes.length ? `· ${on} of ${boxes.length}` : '';
+}
+
+function updateStats() {
+  const on = boxes.filter(b => b.on).length;
+  const sc = lastScale >= 1 ? `${+lastScale.toFixed(2)}×` : `${Math.round(lastScale * 100)}%`;
+  $('stats').textContent = `${work.width} × ${work.height} px · ${on} frame${on === 1 ? '' : 's'} · scale ${sc}`;
+}
+
+function toggleFrame(i) {
+  const b = boxes[i]; if (!b) return;
+  b.on = !b.on;
+  if (b.on) disabledKeys.delete(boxKey(b)); else disabledKeys.add(boxKey(b));
+  schedule(2);
+}
+
+/* ---------- animation preview ---------- */
+let pvIdx = 0, pvDir = 1, pvLast = 0, playing = true;
+const enabledFrames = () => frames.filter((f, i) => boxes[i] && boxes[i].on);
+function step(dirOverride) {
+  const n = enabledFrames().length; if (!n) return;
+  if (dirOverride) { pvIdx = (pvIdx + dirOverride + n) % n; return; }
+  if ($('pingpong').checked && n > 1) {
+    let next = pvIdx + pvDir;
+    if (next < 0 || next >= n) { pvDir = -pvDir; next = pvIdx + pvDir; }
+    pvIdx = next;
+  } else pvIdx = (pvIdx + 1) % n;
+}
+function pvTick(t) {
+  requestAnimationFrame(pvTick);
+  const fr = enabledFrames(), c = $('pv');
+  if (playing && t - pvLast >= 1000 / +$('fps').value) { pvLast = t; step(); }
+  if (!fr.length) { $('pvInfo').textContent = '0 / 0'; c.getContext('2d').clearRect(0, 0, c.width, c.height); return; }
+  if (pvIdx >= fr.length) pvIdx = 0;
+  const f = fr[pvIdx];
+  if (c.width !== f.width || c.height !== f.height || !c.style.width) {
+    c.width = f.width; c.height = f.height;
+    const m = Math.max(f.width, f.height), z = 200 / m;
+    const zz = z >= 1 ? Math.min(8, Math.floor(z)) : z;
+    c.style.width = Math.round(f.width * zz) + 'px'; c.style.height = Math.round(f.height * zz) + 'px';
+  }
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height);
+  x.drawImage(f, 0, 0);
+  $('pvInfo').textContent = `${pvIdx + 1} / ${fr.length}`;
+}
+requestAnimationFrame(pvTick);
+
+/* ---------- export ---------- */
+function baseName() { return ($('baseName').value || 'sprite').replace(/[^\w-]+/g, '_') || 'sprite'; }
+function buildSheet() {
+  const fr = enabledFrames();
+  if (!fr.length) { toast(hasImage ? 'No frames selected.' : 'Open an image first.'); return null; }
+  const CW = fr[0].width, CH = fr[0].height;
+  let cols = clampInt($('sheetCols').value, 0, 64, 0);
+  if (!cols) cols = fr.length <= 8 ? fr.length : Math.ceil(Math.sqrt(fr.length));
+  cols = Math.min(cols, fr.length);
+  const rows = Math.ceil(fr.length / cols);
+  const c = document.createElement('canvas'); c.width = cols * CW; c.height = rows * CH;
+  const x = c.getContext('2d');
+  const name = baseName();
+  const json = { frames: {}, meta: {
+    app: 'Pixelbench Sprite Slicer', version: '1.0', image: `${name}_sheet.png`, format: 'RGBA8888',
+    size: { w: c.width, h: c.height }, scale: '1',
+    frameWidth: CW, frameHeight: CH, columns: cols, rows, frameCount: fr.length, fps: +$('fps').value
+  } };
+  fr.forEach((f, i) => {
+    const fx = (i % cols) * CW, fy = Math.floor(i / cols) * CH;
+    x.drawImage(f, fx, fy);
+    json.frames[`${name}_${String(i).padStart(3, '0')}`] = {
+      frame: { x: fx, y: fy, w: CW, h: CH }, rotated: false, trimmed: false,
+      spriteSourceSize: { x: 0, y: 0, w: CW, h: CH }, sourceSize: { w: CW, h: CH }
+    };
+  });
+  return { canvas: c, json, name, fr };
+}
+const toBlob = c => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('PNG encoding failed')), 'image/png'));
+const toBytes = async c => new Uint8Array(await (await toBlob(c)).arrayBuffer());
+function download(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// Minimal ZIP writer (stored, no compression; PNGs are already compressed).
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((s, a) => s + a.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+
+$('btnSheet').onclick = async () => {
+  const s = buildSheet(); if (!s) return;
+  download(await toBlob(s.canvas), `${s.name}_sheet.png`);
+};
+$('btnJson').onclick = () => {
+  const s = buildSheet(); if (!s) return;
+  download(new Blob([JSON.stringify(s.json, null, 2)], { type: 'application/json' }), `${s.name}_sheet.json`);
+};
+$('btnZip').onclick = async () => {
+  const s = buildSheet(); if (!s) return;
+  const btn = $('btnZip'); btn.disabled = true; btn.textContent = 'Building ZIP…';
+  try {
+    const enc = new TextEncoder();
+    const files = [
+      { name: `${s.name}_sheet.png`, data: await toBytes(s.canvas) },
+      { name: `${s.name}_sheet.json`, data: enc.encode(JSON.stringify(s.json, null, 2)) }
+    ];
+    for (let i = 0; i < s.fr.length; i++) files.push({ name: `frames/${s.name}_${String(i).padStart(3, '0')}.png`, data: await toBytes(s.fr[i]) });
+    download(makeZip(files), `${s.name}.zip`);
+  } catch (e) { toast('Export failed: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Download everything (ZIP)'; }
+};
+
+/* ---------- demo ---------- */
+function makeDemo() {
+  const W = 760, H = 300, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  // Noisy magenta background, like a typical AI-generated sheet.
+  const bg = x.createImageData(W, H);
+  for (let i = 0; i < bg.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * 14;
+    bg.data[i] = 250 + n; bg.data[i + 1] = 6 + n; bg.data[i + 2] = 246 + n; bg.data[i + 3] = 255;
+  }
+  x.putImageData(bg, 0, 0);
+  const spots = [[80, 128], [205, 136], [330, 122], [460, 132], [585, 126], [700, 134], [140, 272], [300, 268]];
+  spots.forEach(([cx, baseY], i) => {
+    const ph = i / spots.length * Math.PI * 2, s = Math.sin(ph);
+    const lift = Math.max(0, s) * 24;
+    const sx = 1 + 0.22 * Math.max(0, -s) - 0.1 * Math.max(0, s), sy = 1 / sx;
+    x.save();
+    x.translate(cx, baseY - lift); x.scale(sx, sy);
+    const g = x.createLinearGradient(0, -60, 0, 0); g.addColorStop(0, '#7dd3fc'); g.addColorStop(1, '#0284c7');
+    x.beginPath(); x.moveTo(-42, 0); x.bezierCurveTo(-46, -66, 46, -66, 42, 0); x.closePath();
+    x.fillStyle = g; x.fill(); x.lineWidth = 5; x.strokeStyle = '#0c3b5e'; x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-20, -36, 7, 4, -0.6, 0, Math.PI * 2); x.fill();
+    for (const ex of [-13, 13]) {
+      x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex, -22, 7, 9, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#111'; x.beginPath(); x.arc(ex + 2, -21, 3.6, 0, Math.PI * 2); x.fill();
+    }
+    x.restore();
+  });
+  $('baseName').value = 'slime_jump';
+  setSource(c);
+  toast('Demo loaded: 8 slime frames on a noisy magenta background.');
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll('[data-stage]').forEach(el => el.addEventListener('input', () => {
+  const o = $(el.id + 'Out'); if (o) o.textContent = el.value;
+  if (el.id === 'keyColor') keyColor = hexToRgb(el.value);
+  if (el.id === 'cellW' || el.id === 'cellH') $('cellPreset').value = 'custom';
+  if (el.id === 'sliceMode') { $('autoOpts').hidden = el.value !== 'auto'; $('gridOpts').hidden = el.value !== 'grid'; }
+  schedule(+el.dataset.stage);
+}));
+$('cellPreset').addEventListener('input', e => {
+  if (e.target.value === 'custom') return;
+  $('cellW').value = $('cellH').value = e.target.value; schedule(2);
+});
+$('fps').addEventListener('input', e => { $('fpsOut').textContent = e.target.value; });
+$('zoom').addEventListener('input', () => { applyZoom(); drawView(); });
+window.addEventListener('resize', () => { if ($('zoom').value === 'fit') { applyZoom(); drawView(); } });
+
+$('file').addEventListener('change', e => { loadBlob(e.target.files[0]); e.target.value = ''; });
+$('btnDemo').onclick = makeDemo;
+$('btnAutoKey').onclick = () => { if (!hasImage) return toast('Open an image first.'); autoKey(false); schedule(0); };
+$('btnPick').onclick = () => {
+  if (!hasImage) return toast('Open an image first.');
+  picking = !picking;
+  $('btnPick').classList.toggle('on', picking);
+  document.body.classList.toggle('picking', picking);
+  if (picking) toast('Click a background pixel in the image.');
+};
+$('btnGuess').onclick = () => {
+  if (!hasImage) return toast('Open an image first.');
+  const rows = detectAuto();
+  if (!rows.length) return toast('No sprites found to guess from.');
+  $('gCols').value = Math.max(...rows.map(r => r.length));
+  $('gRows').value = rows.length;
+  ['gOffX', 'gOffY', 'gGapX', 'gGapY'].forEach(id => $(id).value = 0);
+  schedule(1);
+};
+
+$('view').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) * work.width / r.width), y = Math.floor((e.clientY - r.top) * work.height / r.height);
+  if (picking) {
+    const d = sctx.getImageData(x, y, 1, 1).data;
+    keyColor = [d[0], d[1], d[2]]; $('keyColor').value = hex(d[0], d[1], d[2]);
+    $('bgOn').checked = true;
+    picking = false; $('btnPick').classList.remove('on'); document.body.classList.remove('picking');
+    schedule(0);
+    return;
+  }
+  // Toggle the smallest box under the cursor.
+  let hit = -1, area = Infinity;
+  boxes.forEach((b, i) => { if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h && b.w * b.h < area) { hit = i; area = b.w * b.h; } });
+  if (hit >= 0) toggleFrame(hit);
+});
+
+$('pvPlay').onclick = () => { playing = !playing; $('pvPlay').textContent = playing ? '❚❚' : '▶'; };
+$('pvPrev').onclick = () => { playing = false; $('pvPlay').textContent = '▶'; step(-1); };
+$('pvNext').onclick = () => { playing = false; $('pvPlay').textContent = '▶'; step(1); };
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input,select,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('pvPlay').click(); }
+  if (e.code === 'ArrowLeft') $('pvPrev').click();
+  if (e.code === 'ArrowRight') $('pvNext').click();
+});
+
+window.addEventListener('paste', e => {
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (it) loadBlob(it.getAsFile());
+});
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  const f = e.dataTransfer?.files?.[0]; if (f) loadBlob(f);
+});
+</script>
+</body>
+</html>

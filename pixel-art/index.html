@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Art Converter: Turn Any Image into Pixel Art | Pixelbench</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Free pixel art converter. Turn photos or AI images into crisp pixel art with custom size, automatic or retro palettes (PICO-8, Sweetie 16, 4-color green), dithering, and PNG and palette export. Runs 100% in your browser.">
+<meta property="og:title" content="Pixel Art Converter | Pixelbench">
+<meta property="og:description" content="Turn any image into game-ready pixel art. Free, private, in-browser.">
+<style>
+:root{
+  --bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;
+  --accent:#5eead4;--accent-ink:#06201c;--radius:10px;
+  --checker:conic-gradient(#2b303b 25%,#20242d 0 50%,#2b303b 0 75%,#20242d 0) 0 0/16px 16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.top{height:56px;display:flex;align-items:center;gap:22px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:16px}
+.top nav{display:flex;gap:4px;flex:1}
+.top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
+.top nav a:hover{color:var(--text)}
+.top nav a[aria-current]{color:var(--text);background:var(--panel2)}
+.top-actions{display:flex;gap:8px}
+.btn,button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover,button:hover{border-color:#3a4150}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.primary:hover{filter:brightness(1.07);border-color:var(--accent)}
+.small{padding:4px 9px;font-size:12.5px}
+button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.app{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 56px);min-height:560px}
+.panel{background:var(--panel);overflow-y:auto;padding:6px 16px 20px;border-right:1px solid var(--line)}
+.group{padding:12px 0;border-bottom:1px solid var(--line)}
+.group:last-child{border-bottom:0}
+h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 10px}
+.field{display:block;margin:9px 0;color:var(--muted);font-size:12.5px}
+.field output{float:right;color:var(--text);font-variant-numeric:tabular-nums}
+.field select,.field input[type=number],.field input[type=text],.field textarea{display:block;width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.field textarea{resize:vertical;min-height:64px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.field input[type=range]{display:block;width:100%;margin-top:6px;accent-color:var(--accent)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:12px;color:var(--muted);margin:6px 0}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:4px}
+.sw{aspect-ratio:1;border-radius:5px;border:1px solid rgba(255,255,255,.12);padding:0;cursor:pointer}
+.export-btns{display:grid;gap:8px;margin-top:8px}
+.export-btns button{justify-content:center}
+.stage{display:flex;flex-direction:column;min-width:0}
+.stage-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.stage-bar select{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:4px 6px}
+.stage-bar .grow{flex:1}
+.viewport{flex:1;overflow:auto;display:flex;padding:16px;position:relative}
+.frame{margin:auto;position:relative;flex-shrink:0;display:none;box-shadow:0 0 0 1px var(--line)}
+body.loaded .frame{display:block}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view{image-rendering:pixelated;background:var(--checker)}
+#orig{visibility:hidden;background:var(--checker)}
+body.comparing #orig{visibility:visible}
+#grid{position:absolute;inset:0;pointer-events:none;display:none}
+body.grid #grid{display:block}
+.empty{position:absolute;inset:16px;border:2px dashed var(--line);border-radius:14px;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted)}
+.empty[hidden]{display:none}
+.empty strong{color:var(--text);font-size:18px}
+body.dragging .empty{border-color:var(--accent);background:rgba(94,234,212,.05)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#232834;border:1px solid var(--line);padding:9px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about{max-width:860px;margin:0 auto;padding:56px 22px 70px;color:#c7ccd8}
+.about h2{color:var(--text);font-size:24px;margin:34px 0 10px}
+.about h2:first-child{margin-top:0}
+.about ol,.about ul{padding-left:20px}
+.about li{margin:5px 0}
+.about details{border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.about summary{cursor:pointer;color:var(--text);font-weight:600}
+footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var(--muted);font-size:12.5px}
+@media (max-width:900px){
+  .top nav{display:none}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{min-height:60vh;order:-1}
+  .panel{border:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><span class="logo">▦</span>Pixelbench</a>
+  <nav>
+    <a href="../sprite-slicer/index.html">Sprite Slicer</a>
+    <a href="../pixel-art/index.html" aria-current="page">Pixel Art Converter</a>
+    <a href="../store-images/index.html">Store Image Kit</a>
+  </nav>
+  <div class="top-actions">
+    <button id="btnDemo">Try demo image</button>
+    <label class="btn primary">Open image<input type="file" id="file" accept="image/*" hidden></label>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="panel">
+    <section class="group">
+      <h3>Size</h3>
+      <label class="field">Width in pixels <output id="widthOut">64</output><input type="range" id="width" min="8" max="320" value="64" data-stage="0"></label>
+      <label class="field">Downscale
+        <select id="down" data-stage="0">
+          <option value="avg">Average each block (smooth)</option>
+          <option value="nearest">Center sample (crisp, noisier)</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="group">
+      <h3>Colors</h3>
+      <label class="field">Palette
+        <select id="palette" data-stage="1">
+          <option value="auto">Automatic from image</option>
+          <option value="pico8">PICO-8 (16)</option>
+          <option value="sweetie16">Sweetie 16</option>
+          <option value="green4">Green handheld (4)</option>
+          <option value="gray4">Grayscale (4)</option>
+          <option value="bw">1-bit black and white</option>
+          <option value="custom">Custom (paste hex codes)</option>
+        </select>
+      </label>
+      <label class="field" id="colorsField">Number of colors <output id="colorsOut">16</output><input type="range" id="colors" min="2" max="64" value="16" data-stage="1"></label>
+      <label class="field" id="customField" hidden>Hex colors
+        <textarea id="customPal" data-stage="1" spellcheck="false">#222034 #45283c #663931 #8f563b #df7126 #d9a066 #eec39a #fbf236 #99e550 #6abe30 #37946e #4b692f #524b24 #323c39 #3f3f74 #306082</textarea>
+      </label>
+      <label class="field">Dithering
+        <select id="dither" data-stage="1">
+          <option value="none">None (flat colors)</option>
+          <option value="bayer">Ordered pattern (retro)</option>
+          <option value="fs">Error diffusion (smooth gradients)</option>
+        </select>
+      </label>
+      <label class="field">Dither strength <output id="strengthOut">40</output><input type="range" id="strength" min="0" max="100" value="40" data-stage="1"></label>
+    </section>
+
+    <section class="group">
+      <h3>Adjust</h3>
+      <label class="field">Brightness <output id="brightOut">0</output><input type="range" id="bright" min="-100" max="100" value="0" data-stage="1"></label>
+      <label class="field">Contrast <output id="contrastOut">0</output><input type="range" id="contrast" min="-100" max="100" value="0" data-stage="1"></label>
+      <label class="field">Saturation <output id="satOut">0</output><input type="range" id="sat" min="-100" max="100" value="0" data-stage="1"></label>
+      <label class="field">Transparent below alpha <output id="alphaCutOut">128</output><input type="range" id="alphaCut" min="1" max="255" value="128" data-stage="1"></label>
+      <button id="btnReset" class="small">Reset adjustments</button>
+    </section>
+
+    <section class="group">
+      <h3>Palette used <span id="palCount" style="text-transform:none;letter-spacing:0"></span></h3>
+      <div class="swatches" id="swatches"></div>
+      <p class="hint">Click a swatch to copy its hex code.</p>
+    </section>
+
+    <section class="group">
+      <h3>Export</h3>
+      <div class="pair">
+        <label class="field">File name<input type="text" id="baseName" value="pixel-art"></label>
+        <label class="field">Scale
+          <select id="scale">
+            <option value="1">1× (true size)</option><option value="2">2×</option><option value="4">4×</option>
+            <option value="8" selected>8×</option><option value="16">16×</option><option value="32">32×</option>
+          </select>
+        </label>
+      </div>
+      <div class="export-btns">
+        <button id="btnPng" class="primary">Download PNG</button>
+        <div class="pair">
+          <button id="btnGpl" class="small">Palette (.gpl)</button>
+          <button id="btnHex" class="small">Palette (.hex)</button>
+        </div>
+        <button id="btnCopyPal" class="small">Copy palette as hex list</button>
+      </div>
+      <p class="hint">Scaled exports use sharp nearest-neighbor pixels. The .gpl palette opens in GIMP, Aseprite and Krita.</p>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-bar">
+      <span>Zoom</span>
+      <select id="zoom"><option value="fit" selected>Fit</option><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select>
+      <button id="btnGrid" class="small">Pixel grid</button>
+      <button id="btnCompare" class="small" title="Hold to see the original (or hold C)">Hold to compare</button>
+      <span class="grow"></span>
+      <span id="stats">No image loaded</span>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="frame" id="frame">
+        <canvas id="orig"></canvas>
+        <canvas id="view"></canvas>
+        <div id="grid"></div>
+      </div>
+      <div class="empty" id="empty">
+        <strong>Drop an image here</strong>
+        <span>or click <b>Open image</b>, paste with Ctrl+V, or try the demo image.</span>
+        <span>PNG, JPG or WebP. Your images never leave this browser.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="about">
+  <h2>Turn any image into pixel art</h2>
+  <p>Pixelbench's converter shrinks your image to a true pixel grid, limits it to a small palette, and can add dithering, giving you real pixel art instead of a blurry blown-up photo. Use it for game sprites and backgrounds, avatars, icons, or as a starting point to clean up by hand in your pixel editor.</p>
+  <ol>
+    <li><b>Pick a width.</b> 32 to 64 pixels suits characters and icons, and 128 to 320 suits backgrounds and scenes.</li>
+    <li><b>Pick a palette.</b> Let it choose colors from your image, or lock the result to a classic palette so all your game art matches.</li>
+    <li><b>Tune it.</b> Raise contrast and saturation for punchier art. Ordered dithering gives a retro look, and error diffusion keeps gradients smooth.</li>
+    <li><b>Export.</b> Download the PNG at true size for your engine or scaled up for sharing, plus the palette for your editor.</li>
+  </ol>
+  <h2>FAQ</h2>
+  <details><summary>Is this free, and are my images uploaded?</summary><p>It's free, and nothing is uploaded: all processing happens on your device.</p></details>
+  <details><summary>Why does my result look muddy?</summary><p>Small sizes lose detail. Try a larger width, raise contrast, or switch the downscale mode to center sample for crisper edges.</p></details>
+  <details><summary>Can I use my own palette?</summary><p>Yes. Choose Custom and paste any list of hex codes, for example one copied from a palette site.</p></details>
+  <details><summary>Does it keep transparency?</summary><p>Yes. Pixels below the alpha threshold become fully transparent, and everything else becomes solid, which is what most pixel-art engines expect.</p></details>
+  <p>Making sprite sheets? Try the <a href="../sprite-slicer/index.html">Sprite Sheet Slicer</a> to cut AI art into clean, game-ready frames.</p>
+</section>
+<footer>Pixelbench · free tools for game makers · runs entirely in your browser</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+const PRESETS = {
+  pico8: '000000 1d2b53 7e2553 008751 ab5236 5f574f c2c3c7 fff1e8 ff004d ffa300 ffec27 00e436 29adff 83769c ff77a8 ffccaa',
+  sweetie16: '1a1c2c 5d275d b13e53 ef7d57 ffcd75 a7f070 38b764 257179 29366f 3b5dc9 41a6f6 73eff7 f4f4f4 94b0c2 566c86 333c57',
+  green4: '0f380f 306230 8bac0f 9bbc0f',
+  gray4: '000000 555555 aaaaaa ffffff',
+  bw: '000000 ffffff'
+};
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+const src = document.createElement('canvas');
+const sctx = src.getContext('2d', { willReadFrequently: true });
+let hasImage = false, small = null, out = null, used = [];
+
+const hex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+const hexToRgb = h => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const parseHex = s => (s.match(/[0-9a-f]{6}\b/gi) || []).slice(0, 256).map(hexToRgb);
+const clamp = v => v < 0 ? 0 : v > 255 ? 255 : v;
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- loading ---------- */
+function loadBlob(blob) {
+  if (!blob || !/^image\//.test(blob.type)) { toast('Please choose an image file (PNG, JPG or WebP).'); return; }
+  const url = URL.createObjectURL(blob), img = new Image();
+  img.onload = () => { URL.revokeObjectURL(url); setSource(img, blob.name); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('Could not read that image.'); };
+  img.src = url;
+}
+function setSource(img, name) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) return toast('That image is empty.');
+  // Output is at most 320 px wide, so a 1600 px working copy loses nothing and keeps sliders fast.
+  const k = Math.min(1, 1600 / Math.max(w, h));
+  src.width = Math.max(1, Math.round(w * k)); src.height = Math.max(1, Math.round(h * k));
+  sctx.imageSmoothingQuality = 'high';
+  sctx.clearRect(0, 0, src.width, src.height);
+  sctx.drawImage(img, 0, 0, src.width, src.height);
+  const o = $('orig'); o.width = src.width; o.height = src.height; o.getContext('2d').drawImage(src, 0, 0);
+  if (name) $('baseName').value = name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_').slice(0, 40) || 'pixel-art';
+  hasImage = true;
+  $('empty').hidden = true;
+  document.body.classList.add('loaded');
+  schedule(0);
+}
+
+/* ---------- pipeline ---------- */
+let pending = 99, raf = 0;
+function schedule(stage) { pending = Math.min(pending, stage); if (!raf) raf = requestAnimationFrame(run); }
+function run() {
+  raf = 0;
+  if (!hasImage) { pending = 99; return; }
+  const s = pending; pending = 99;
+  if (s <= 0) downscale();
+  if (s <= 1) quantize();
+  render();
+}
+
+function downscale() {
+  const W = src.width, H = src.height;
+  const w = Math.min(+$('width').value, W), h = Math.max(1, Math.round(H * w / W));
+  const sp = sctx.getImageData(0, 0, W, H).data;
+  const d = new ImageData(w, h), o = d.data, nearest = $('down').value === 'nearest';
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.floor(y * H / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * H / h));
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.floor(x * W / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * W / w));
+      const j = (y * w + x) * 4;
+      if (nearest) {
+        const i = ((((y0 + y1) >> 1) * W) + ((x0 + x1) >> 1)) * 4;
+        o[j] = sp[i]; o[j + 1] = sp[i + 1]; o[j + 2] = sp[i + 2]; o[j + 3] = sp[i + 3];
+        continue;
+      }
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
+        const i = (yy * W + xx) * 4, al = sp[i + 3];
+        r += sp[i] * al; g += sp[i + 1] * al; b += sp[i + 2] * al; a += al; n++;
+      }
+      if (a) { o[j] = r / a; o[j + 1] = g / a; o[j + 2] = b / a; }
+      o[j + 3] = a / n;
+    }
+  }
+  small = d;
+}
+
+// "Redmean" weighted RGB distance: cheap and much closer to perception than plain RGB.
+function dist(r1, g1, b1, r2, g2, b2) {
+  const rm = (r1 + r2) / 2, dr = r1 - r2, dg = g1 - g2, db = b1 - b2;
+  return (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db;
+}
+function nearestIdx(pal, r, g, b) {
+  let best = 0, bd = Infinity;
+  for (let i = 0; i < pal.length; i++) { const p = pal[i], d = dist(r, g, b, p[0], p[1], p[2]); if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+
+function autoPalette(px, alpha, k) {
+  const hist = new Map();
+  for (let i = 0; i < alpha.length; i++) {
+    if (!alpha[i]) continue;
+    const r = px[i * 3], g = px[i * 3 + 1], b = px[i * 3 + 2];
+    const key = (r >> 3) << 10 | (g >> 3) << 5 | (b >> 3);
+    let e = hist.get(key); if (!e) hist.set(key, e = { r: 0, g: 0, b: 0, n: 0 });
+    e.r += r; e.g += g; e.b += b; e.n++;
+  }
+  const entries = [...hist.values()].map(e => ({ r: e.r / e.n, g: e.g / e.n, b: e.b / e.n, n: e.n }));
+  if (!entries.length) return [[0, 0, 0]];
+  if (entries.length <= k) return entries.map(e => [Math.round(e.r), Math.round(e.g), Math.round(e.b)]);
+
+  // Median cut on the histogram, weighted by pixel counts.
+  const boxes = [entries];
+  while (boxes.length < k) {
+    let bi = -1, best = 0, ch = 'r';
+    boxes.forEach((b, i) => {
+      if (b.length < 2) return;
+      let lo = [255, 255, 255], hi = [0, 0, 0], cnt = 0;
+      for (const e of b) { cnt += e.n; ['r', 'g', 'b'].forEach((c, j) => { if (e[c] < lo[j]) lo[j] = e[c]; if (e[c] > hi[j]) hi[j] = e[c]; }); }
+      const rg = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], m = Math.max(...rg), score = m * Math.sqrt(cnt);
+      if (score > best) { best = score; bi = i; ch = 'rgb'[rg.indexOf(m)]; }
+    });
+    if (bi < 0) break;
+    const b = boxes[bi].sort((p, q) => p[ch] - q[ch]);
+    const total = b.reduce((s, e) => s + e.n, 0);
+    let acc = 0, cut = 1;
+    for (let i = 0; i < b.length - 1; i++) { acc += b[i].n; if (acc >= total / 2) { cut = i + 1; break; } }
+    boxes.splice(bi, 1, b.slice(0, cut), b.slice(cut));
+  }
+  let pal = boxes.map(b => {
+    let r = 0, g = 0, bl = 0, n = 0;
+    for (const e of b) { r += e.r * e.n; g += e.g * e.n; bl += e.b * e.n; n += e.n; }
+    return [r / n, g / n, bl / n];
+  });
+  // A few k-means passes pull each color to the center of the pixels it represents.
+  for (let it = 0; it < 5; it++) {
+    const sums = pal.map(() => [0, 0, 0, 0]);
+    for (const e of entries) {
+      const s = sums[nearestIdx(pal, e.r, e.g, e.b)];
+      s[0] += e.r * e.n; s[1] += e.g * e.n; s[2] += e.b * e.n; s[3] += e.n;
+    }
+    pal = sums.map((s, i) => s[3] ? [s[0] / s[3], s[1] / s[3], s[2] / s[3]] : pal[i]);
+  }
+  return pal.map(c => c.map(Math.round));
+}
+
+function getPalette(px, alpha) {
+  const m = $('palette').value;
+  if (m === 'auto') return autoPalette(px, alpha, +$('colors').value);
+  if (m === 'custom') { const c = parseHex($('customPal').value); return c.length ? c : [[0, 0, 0], [255, 255, 255]]; }
+  return parseHex(PRESETS[m]);
+}
+
+function quantize() {
+  const w = small.width, h = small.height, n = w * h, s = small.data;
+  const px = new Float32Array(n * 3), alpha = new Uint8Array(n);
+  const cut = +$('alphaCut').value, br = +$('bright').value * 1.28;
+  const c = +$('contrast').value * 1.28, cf = (259 * (c + 255)) / (255 * (259 - c));
+  const sat = 1 + +$('sat').value / 100;
+  for (let i = 0; i < n; i++) {
+    let r = cf * (s[i * 4] - 128) + 128 + br, g = cf * (s[i * 4 + 1] - 128) + 128 + br, b = cf * (s[i * 4 + 2] - 128) + 128 + br;
+    const l = 0.299 * r + 0.587 * g + 0.114 * b;
+    px[i * 3] = clamp(l + (r - l) * sat); px[i * 3 + 1] = clamp(l + (g - l) * sat); px[i * 3 + 2] = clamp(l + (b - l) * sat);
+    alpha[i] = s[i * 4 + 3] >= cut ? 1 : 0;
+  }
+  const pal = getPalette(px, alpha);
+  const cache = new Map();
+  const pick = (r, g, b) => {
+    r = clamp(Math.round(r)); g = clamp(Math.round(g)); b = clamp(Math.round(b));
+    const key = r << 16 | g << 8 | b;
+    let v = cache.get(key);
+    if (v === undefined) { v = nearestIdx(pal, r, g, b); cache.set(key, v); }
+    return v;
+  };
+  const mode = $('dither').value, st = +$('strength').value / 100;
+  const img = new ImageData(w, h), o = img.data, counts = new Uint32Array(pal.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (!alpha[i]) continue;
+    let r = px[i * 3], g = px[i * 3 + 1], b = px[i * 3 + 2];
+    if (mode === 'bayer') {
+      const t = ((BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5) * st * 56;
+      r += t; g += t; b += t;
+    }
+    const k = pick(r, g, b), p = pal[k];
+    if (mode === 'fs' && st > 0) {
+      const er = (r - p[0]) * st, eg = (g - p[1]) * st, eb = (b - p[2]) * st;
+      const spread = (dx, dy, f) => {
+        const xx = x + dx, yy = y + dy; if (xx < 0 || xx >= w || yy >= h) return;
+        const j = yy * w + xx; if (!alpha[j]) return;
+        px[j * 3] += er * f; px[j * 3 + 1] += eg * f; px[j * 3 + 2] += eb * f;
+      };
+      spread(1, 0, 7 / 16); spread(-1, 1, 3 / 16); spread(0, 1, 5 / 16); spread(1, 1, 1 / 16);
+    }
+    o[i * 4] = p[0]; o[i * 4 + 1] = p[1]; o[i * 4 + 2] = p[2]; o[i * 4 + 3] = 255;
+    counts[k]++;
+  }
+  out = img;
+  used = pal.map((p, i) => ({ p, n: counts[i] })).filter(e => e.n).sort((a, b) => b.n - a.n);
+}
+
+/* ---------- rendering ---------- */
+let viewScale = 1;
+function render() {
+  if (!out) return;
+  const v = $('view');
+  if (v.width !== out.width || v.height !== out.height) { v.width = out.width; v.height = out.height; }
+  v.getContext('2d').putImageData(out, 0, 0);
+  layout();
+  const sw = $('swatches'); sw.textContent = '';
+  for (const { p, n } of used) {
+    const b = document.createElement('button'), hx = hex(...p);
+    b.className = 'sw'; b.style.background = hx; b.title = `${hx} · ${n} px`;
+    b.onclick = () => copyText(hx, `Copied ${hx}`);
+    sw.append(b);
+  }
+  $('palCount').textContent = `· ${used.length} color${used.length === 1 ? '' : 's'}`;
+  $('stats').textContent = `${out.width} × ${out.height} px · ${used.length} colors`;
+}
+function layout() {
+  if (!out) return;
+  const vp = $('viewport'), z = $('zoom').value, w = out.width, h = out.height;
+  let s;
+  if (z === 'fit') {
+    s = Math.min((vp.clientWidth - 32) / w, (vp.clientHeight - 32) / h);
+    s = s >= 1 ? Math.floor(s) : Math.max(0.1, s);   // whole-number zoom keeps pixels even
+  } else s = +z;
+  viewScale = s;
+  const f = $('frame');
+  f.style.width = Math.round(w * s) + 'px'; f.style.height = Math.round(h * s) + 'px';
+  const g = $('grid');
+  g.style.backgroundImage = s >= 4 ? 'linear-gradient(to right,rgba(0,0,0,.28) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.28) 1px,transparent 1px)' : 'none';
+  g.style.backgroundSize = `${s}px ${s}px`;
+}
+
+/* ---------- export ---------- */
+const baseName = () => ($('baseName').value || 'pixel-art').replace(/[^\w-]+/g, '_') || 'pixel-art';
+function download(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function copyText(t, msg) {
+  try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('Copy failed. Your browser blocked clipboard access.'); }
+}
+function need() { if (!out) { toast('Open an image first.'); return false; } return true; }
+$('btnPng').onclick = () => {
+  if (!need()) return;
+  let k = +$('scale').value;
+  k = Math.max(1, Math.min(k, Math.floor(4096 / Math.max(out.width, out.height))));
+  const c = document.createElement('canvas'); c.width = out.width * k; c.height = out.height * k;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage($('view'), 0, 0, c.width, c.height);
+  c.toBlob(b => b ? download(b, `${baseName()}${k > 1 ? '@' + k + 'x' : ''}.png`) : toast('PNG encoding failed.'), 'image/png');
+};
+$('btnGpl').onclick = () => {
+  if (!need()) return;
+  const lines = ['GIMP Palette', `Name: ${baseName()}`, 'Columns: 8', '#', ...used.map(({ p }) => `${String(p[0]).padStart(3)} ${String(p[1]).padStart(3)} ${String(p[2]).padStart(3)}\t${hex(...p)}`)];
+  download(new Blob([lines.join('\n') + '\n'], { type: 'text/plain' }), `${baseName()}.gpl`);
+};
+$('btnHex').onclick = () => {
+  if (!need()) return;
+  download(new Blob([used.map(({ p }) => hex(...p).slice(1)).join('\n') + '\n'], { type: 'text/plain' }), `${baseName()}.hex`);
+};
+$('btnCopyPal').onclick = () => { if (need()) copyText(used.map(({ p }) => hex(...p)).join(' '), `Copied ${used.length} colors`); };
+
+/* ---------- demo ---------- */
+function makeDemo() {
+  const W = 640, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const sky = x.createLinearGradient(0, 0, 0, 250);
+  sky.addColorStop(0, '#1b1847'); sky.addColorStop(0.45, '#8a3d77'); sky.addColorStop(0.8, '#f2795a'); sky.addColorStop(1, '#ffc77a');
+  x.fillStyle = sky; x.fillRect(0, 0, W, 250);
+  const glow = x.createRadialGradient(410, 200, 10, 410, 200, 160);
+  glow.addColorStop(0, 'rgba(255,240,180,.9)'); glow.addColorStop(1, 'rgba(255,200,120,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, W, 250);
+  x.fillStyle = '#fff3c4'; x.beginPath(); x.arc(410, 205, 46, 0, Math.PI * 2); x.fill();
+  const ridge = (base, amp, seed, col) => {
+    x.fillStyle = col; x.beginPath(); x.moveTo(0, 250);
+    for (let px = 0; px <= W; px += 8) x.lineTo(px, base - amp * (Math.sin(px / 70 + seed) * 0.6 + Math.sin(px / 23 + seed * 2) * 0.25 + Math.sin(px / 9 + seed) * 0.08));
+    x.lineTo(W, 250); x.closePath(); x.fill();
+  };
+  ridge(190, 60, 1.3, '#5b3768'); ridge(215, 45, 4.1, '#3a2352'); ridge(240, 30, 2.2, '#22163a');
+  const sea = x.createLinearGradient(0, 250, 0, H);
+  sea.addColorStop(0, '#f08a63'); sea.addColorStop(0.3, '#6c3a6e'); sea.addColorStop(1, '#141231');
+  x.fillStyle = sea; x.fillRect(0, 250, W, H - 250);
+  for (let i = 0; i < 26; i++) {
+    const y = 258 + i * 5.5, half = 50 - i * 1.6 + Math.sin(i * 1.7) * 8;
+    x.fillStyle = `rgba(255,236,170,${0.75 - i * 0.025})`;
+    x.fillRect(410 - half, y, half * 2, 2.5);
+  }
+  x.fillStyle = '#120c22';
+  x.beginPath(); x.moveTo(110, 300); x.lineTo(190, 300); x.lineTo(176, 314); x.lineTo(122, 314); x.closePath(); x.fill();
+  x.fillRect(148, 250, 3, 50);
+  x.beginPath(); x.moveTo(151, 252); x.lineTo(184, 296); x.lineTo(151, 296); x.closePath(); x.fill();
+  $('baseName').value = 'sunset';
+  setSource(c);
+}
+
+/* ---------- wiring ---------- */
+function syncPaletteUi() {
+  const m = $('palette').value;
+  $('colorsField').hidden = m !== 'auto';
+  $('customField').hidden = m !== 'custom';
+}
+document.querySelectorAll('[data-stage]').forEach(el => el.addEventListener('input', () => {
+  const o = $(el.id + 'Out'); if (o) o.textContent = el.value;
+  if (el.id === 'palette') syncPaletteUi();
+  schedule(+el.dataset.stage);
+}));
+$('btnReset').onclick = () => {
+  for (const [id, v] of [['bright', 0], ['contrast', 0], ['sat', 0], ['alphaCut', 128]]) { $(id).value = v; $(id + 'Out').textContent = v; }
+  schedule(1);
+};
+$('zoom').addEventListener('input', layout);
+window.addEventListener('resize', () => { if ($('zoom').value === 'fit') layout(); });
+$('btnGrid').onclick = () => { const on = document.body.classList.toggle('grid'); $('btnGrid').classList.toggle('on', on); };
+const cmp = on => document.body.classList.toggle('comparing', on && hasImage);
+const cb = $('btnCompare');
+cb.addEventListener('pointerdown', () => cmp(true));
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) cb.addEventListener(ev, () => cmp(false));
+document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'c' && !e.target.matches('input,select,textarea') && !e.ctrlKey && !e.metaKey) cmp(true); });
+document.addEventListener('keyup', e => { if (e.key.toLowerCase() === 'c') cmp(false); });
+
+$('file').addEventListener('change', e => { loadBlob(e.target.files[0]); e.target.value = ''; });
+$('btnDemo').onclick = makeDemo;
+window.addEventListener('paste', e => {
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (it) loadBlob(it.getAsFile());
+});
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  const f = e.dataTransfer?.files?.[0]; if (f) loadBlob(f);
+});
+syncPaletteUi();
+</script>
+</body>
+</html>

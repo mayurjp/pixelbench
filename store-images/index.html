@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Store Image Kit: Every Icon &amp; Thumbnail Size from One Image | Pixelbench</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Make your game's icons, thumbnails and store capsules for Roblox, Steam, itch.io, Google Play, the App Store and YouTube from one image. Add your title, adjust each crop, and download every size in one ZIP. Free and in-browser.">
+<meta property="og:title" content="Game Store Image Kit | Pixelbench">
+<meta property="og:description" content="One image in, every store icon and thumbnail size out. Free, private, in-browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Lilita+One&family=Luckiest+Guy&family=Press+Start+2P&family=Rubik:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;
+  --accent:#5eead4;--accent-ink:#06201c;
+  --checker:conic-gradient(#2b303b 25%,#20242d 0 50%,#2b303b 0 75%,#20242d 0) 0 0/16px 16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.top{height:56px;display:flex;align-items:center;gap:22px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:16px}
+.top nav{display:flex;gap:4px;flex:1}
+.top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
+.top nav a:hover{color:var(--text)}
+.top nav a[aria-current]{color:var(--text);background:var(--panel2)}
+.top-actions{display:flex;gap:8px}
+.btn,button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover,button:hover{border-color:#3a4150}
+.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.primary:hover{filter:brightness(1.07);border-color:var(--accent)}
+.small{padding:4px 9px;font-size:12.5px}
+.app{display:grid;grid-template-columns:310px 1fr;height:calc(100vh - 56px);min-height:560px}
+.panel{background:var(--panel);overflow-y:auto;padding:6px 16px 20px;border-right:1px solid var(--line)}
+.group{padding:12px 0;border-bottom:1px solid var(--line)}
+.group:last-child{border-bottom:0}
+h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:4px 0 10px}
+.field{display:block;margin:9px 0;color:var(--muted);font-size:12.5px}
+.field output{float:right;color:var(--text);font-variant-numeric:tabular-nums}
+.field select,.field input[type=text],.field textarea{display:block;width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+.field textarea{resize:vertical;min-height:52px}
+.field input[type=range]{display:block;width:100%;margin-top:6px;accent-color:var(--accent)}
+.row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+label.row{cursor:pointer;font-size:13px}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px}
+input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);cursor:pointer}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.colors label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin:6px 0}
+#srcThumb{width:100%;display:block;border-radius:8px;background:var(--checker);cursor:crosshair}
+.stage{display:flex;flex-direction:column;min-width:0}
+.stage-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.stage-bar .grow{flex:1}
+.cards{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-content:start;position:relative}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.card.off{opacity:.45}
+.card .pic{display:grid;place-items:center;background:var(--checker);border-radius:8px;min-height:150px;padding:6px}
+.card canvas{max-width:100%;max-height:220px;display:block;cursor:crosshair;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.card .head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .name{font-weight:600}
+.card .grp{color:var(--accent);font-size:11.5px;font-weight:600}
+.card .size{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.card .opts{display:flex;gap:12px;align-items:center;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.card .opts label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.card .opts .grow{flex:1}
+.card .note{font-size:11.5px;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-size:12px;cursor:pointer}
+.empty{position:absolute;inset:16px;border:2px dashed var(--line);border-radius:14px;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted);z-index:1;background:var(--bg)}
+.empty strong{color:var(--text);font-size:18px}
+body.dragging .empty{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#232834;border:1px solid var(--line);padding:9px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.about{max-width:860px;margin:0 auto;padding:56px 22px 70px;color:#c7ccd8}
+.about h2{color:var(--text);font-size:24px;margin:34px 0 10px}
+.about h2:first-child{margin-top:0}
+.about table{border-collapse:collapse;width:100%;font-size:14px}
+.about th,.about td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+.about th{color:var(--muted);font-weight:600}
+.about details{border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:8px 0;background:var(--panel)}
+.about summary{cursor:pointer;color:var(--text);font-weight:600}
+footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var(--muted);font-size:12.5px}
+@media (max-width:900px){
+  .top nav{display:none}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{min-height:70vh;order:-1}
+  .panel{border:0;border-top:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><span class="logo">▦</span>Pixelbench</a>
+  <nav>
+    <a href="../sprite-slicer/index.html">Sprite Slicer</a>
+    <a href="../pixel-art/index.html">Pixel Art Converter</a>
+    <a href="../store-images/index.html" aria-current="page">Store Image Kit</a>
+  </nav>
+  <div class="top-actions">
+    <button id="btnDemo">Try demo art</button>
+    <label class="btn primary">Open key art<input type="file" id="file" accept="image/*" hidden></label>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="panel">
+    <section class="group">
+      <h3>Key art</h3>
+      <canvas id="srcThumb" width="280" height="158"></canvas>
+      <p class="hint">Click the most important spot (your character's face, for example). Every size keeps it in view.</p>
+      <label class="field">Zoom <output id="zoomOut">100</output>%<input type="range" id="zoom" min="100" max="300" value="100" data-r></label>
+      <label class="field">When the shape doesn't match
+        <select id="fitMode" data-r>
+          <option value="cover">Crop to fill</option>
+          <option value="blur">Fit whole image on a blurred background</option>
+          <option value="color">Fit whole image on a solid color</option>
+        </select>
+      </label>
+      <div class="row" id="bgRow" hidden><input type="color" id="bgColor" value="#1b1847" data-r><span class="hint">Background color</span></div>
+    </section>
+
+    <section class="group">
+      <h3>Title</h3>
+      <label class="field">Game title (Enter for a new line)<textarea id="title" data-r>Slime Quest</textarea></label>
+      <label class="field">Font
+        <select id="font" data-r>
+          <option value="Lilita One">Lilita One (chunky)</option>
+          <option value="Luckiest Guy">Luckiest Guy (cartoon)</option>
+          <option value="Bungee">Bungee (arcade)</option>
+          <option value="Press Start 2P">Press Start 2P (pixel)</option>
+          <option value="Rubik">Rubik Extra Bold (clean)</option>
+        </select>
+      </label>
+      <label class="field">Size <output id="titleSizeOut">20</output>%<input type="range" id="titleSize" min="5" max="45" value="20" data-r></label>
+      <label class="field">Position
+        <select id="titlePos" data-r>
+          <option value="bottom">Bottom</option>
+          <option value="center">Center</option>
+          <option value="top">Top</option>
+        </select>
+      </label>
+      <div class="colors">
+        <label>Fill<input type="color" id="titleColor" value="#ffe066" data-r></label>
+        <label>Outline<input type="color" id="strokeColor" value="#2a1446" data-r></label>
+        <label>Shadow<input type="color" id="shadowColor" value="#000000" data-r></label>
+      </div>
+      <label class="field">Outline thickness <output id="strokeWOut">14</output><input type="range" id="strokeW" min="0" max="40" value="14" data-r></label>
+      <label class="row"><input type="checkbox" id="shadow" checked data-r>Drop shadow</label>
+      <label class="row"><input type="checkbox" id="backdrop" checked data-r>Darken behind the title</label>
+    </section>
+
+    <section class="group">
+      <h3>Logo (optional)</h3>
+      <p class="hint">A transparent PNG logo is used in place of the title text.</p>
+      <div class="row">
+        <label class="btn small">Choose logo<input type="file" id="logoFile" accept="image/*" hidden></label>
+        <button id="logoRemove" class="small" hidden>Remove</button>
+      </div>
+      <label class="field" id="logoSizeField" hidden>Logo width <output id="logoSizeOut">55</output>%<input type="range" id="logoSize" min="10" max="95" value="55" data-r></label>
+    </section>
+
+    <section class="group">
+      <h3>Export</h3>
+      <label class="field">File name<input type="text" id="baseName" value="slime-quest"></label>
+      <button id="btnZip" class="primary" style="width:100%;justify-content:center">Download selected sizes (ZIP)</button>
+      <p class="hint">Every image is exported as a PNG at its exact pixel size.</p>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-bar">
+      <span>Select:</span>
+      <button class="small" data-sel="all">All</button>
+      <button class="small" data-sel="Roblox">Roblox</button>
+      <button class="small" data-sel="Steam">Steam</button>
+      <button class="small" data-sel="itch.io">itch.io</button>
+      <button class="small" data-sel="mobile">Mobile</button>
+      <button class="small" data-sel="none">None</button>
+      <span class="grow"></span>
+      <span id="stats"></span>
+    </div>
+    <div class="cards" id="cards">
+      <div class="empty" id="empty">
+        <strong>Drop your game's key art here</strong>
+        <span>or click <b>Open key art</b>, paste with Ctrl+V, or try the demo art.</span>
+        <span>Use your biggest, best-looking screenshot or illustration. It never leaves this browser.</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="about">
+  <h2>Every store image your game needs, from one picture</h2>
+  <p>Each store wants its own image sizes, and they rarely share a shape: a square icon, a wide thumbnail, a tall library capsule. Drop in one piece of key art and this kit lays it out for every size, keeps the important part in view, adds your title, and exports them all at the exact pixel sizes.</p>
+  <h2>Sizes included</h2>
+  <table>
+    <thead><tr><th>Platform</th><th>Image</th><th>Size (px)</th></tr></thead>
+    <tbody id="sizeTable"></tbody>
+  </table>
+  <p class="hint">Stores sometimes change their requirements. Check each store's current guidelines before you publish.</p>
+  <h2>FAQ</h2>
+  <details><summary>Why is the title turned off on some sizes?</summary><p>Small icons are hard to read with text on them, and Steam's library hero image must not contain any text or logo. You can turn the title on or off for each size.</p></details>
+  <details><summary>Part of my character is cropped off.</summary><p>Click the spot you want to keep in the key art preview, or click inside a single size's preview to re-center just that one. You can also switch to "Fit whole image" so nothing is cropped.</p></details>
+  <details><summary>Is anything uploaded?</summary><p>No. Your images are processed on your device and never sent anywhere.</p></details>
+  <p>Need sprites too? Try the <a href="../sprite-slicer/index.html">Sprite Sheet Slicer</a> or the <a href="../pixel-art/index.html">Pixel Art Converter</a>.</p>
+</section>
+<footer>Pixelbench · free tools for game makers · runs entirely in your browser</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+const FORMATS = [
+  { id: 'roblox-icon', group: 'Roblox', name: 'Game icon', w: 512, h: 512, text: false, on: true },
+  { id: 'roblox-thumbnail', group: 'Roblox', name: 'Thumbnail', w: 1920, h: 1080, text: true, on: true },
+  { id: 'itch-cover', group: 'itch.io', name: 'Cover image', w: 630, h: 500, text: true, on: true },
+  { id: 'steam-header', group: 'Steam', name: 'Header capsule', w: 920, h: 430, text: true, on: false },
+  { id: 'steam-small', group: 'Steam', name: 'Small capsule', w: 462, h: 174, text: true, on: false },
+  { id: 'steam-main', group: 'Steam', name: 'Main capsule', w: 1232, h: 706, text: true, on: false },
+  { id: 'steam-vertical', group: 'Steam', name: 'Vertical capsule', w: 748, h: 896, text: true, on: false },
+  { id: 'steam-library', group: 'Steam', name: 'Library capsule', w: 600, h: 900, text: true, on: false },
+  { id: 'steam-hero', group: 'Steam', name: 'Library hero', w: 3840, h: 1240, text: false, on: false, note: 'Steam requires no text or logo here.' },
+  { id: 'play-icon', group: 'Google Play', name: 'App icon', w: 512, h: 512, text: false, on: false, mobile: true },
+  { id: 'play-feature', group: 'Google Play', name: 'Feature graphic', w: 1024, h: 500, text: true, on: false, mobile: true },
+  { id: 'appstore-icon', group: 'App Store', name: 'App icon', w: 1024, h: 1024, text: false, on: false, mobile: true, opaque: true, note: 'Exported without transparency, as Apple requires.' },
+  { id: 'youtube-thumbnail', group: 'YouTube', name: 'Video thumbnail', w: 1280, h: 720, text: true, on: true },
+  { id: 'og-image', group: 'Web', name: 'Link preview', w: 1200, h: 630, text: true, on: false }
+];
+
+let img = null, blurImg = null, logo = null, focus = { x: 0.5, y: 0.5 };
+
+const hexToRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- loading ---------- */
+function readImage(blob) {
+  return new Promise((res, rej) => {
+    if (!blob || !/^image\//.test(blob.type)) return rej(new Error('Please choose an image file (PNG, JPG or WebP).'));
+    const url = URL.createObjectURL(blob), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read that image.')); };
+    im.src = url;
+  });
+}
+function toCanvas(source) {
+  const c = document.createElement('canvas');
+  c.width = source.naturalWidth || source.width; c.height = source.naturalHeight || source.height;
+  c.getContext('2d').drawImage(source, 0, 0);
+  return c;
+}
+async function loadKeyArt(blob) {
+  try { setKeyArt(toCanvas(await readImage(blob)), blob.name); } catch (e) { toast(e.message); }
+}
+function setKeyArt(c, name) {
+  img = c;
+  // Cheap, strong blur: shrink to ~48 px, then let the browser smooth it back up.
+  const k = 48 / Math.max(c.width, c.height);
+  blurImg = document.createElement('canvas');
+  blurImg.width = Math.max(2, Math.round(c.width * k)); blurImg.height = Math.max(2, Math.round(c.height * k));
+  const bx = blurImg.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(c, 0, 0, blurImg.width, blurImg.height);
+  focus = { x: 0.5, y: 0.5 };
+  FORMATS.forEach(f => f.focus = null);
+  if (name) $('baseName').value = name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-').toLowerCase().slice(0, 40) || 'game';
+  $('empty').hidden = true;
+  if (c.width < 1920 || c.height < 1080) toast(`Key art is ${c.width} × ${c.height}. Large sizes will be upscaled, so use a bigger image for the sharpest results.`);
+  schedule();
+}
+
+/* ---------- drawing ---------- */
+// Places an image of size iw×ih into W×H, scaled by s, keeping the focus point as central as the edges allow.
+function place(iw, ih, W, H, s, f) {
+  const dw = iw * s, dh = ih * s;
+  let dx = W / 2 - f.x * dw, dy = H / 2 - f.y * dh;
+  dx = dw >= W ? Math.min(0, Math.max(W - dw, dx)) : (W - dw) / 2;
+  dy = dh >= H ? Math.min(0, Math.max(H - dh, dy)) : (H - dh) / 2;
+  return { dx, dy, dw, dh };
+}
+
+function drawFormat(ctx, W, H, fmt, opts) {
+  const mode = $('fitMode').value, zoom = +$('zoom').value / 100, f = fmt.focus || focus;
+  ctx.clearRect(0, 0, W, H);
+  if (mode === 'color' || fmt.opaque) { ctx.fillStyle = $('bgColor').value; ctx.fillRect(0, 0, W, H); }
+  if (mode !== 'cover') {
+    if (mode === 'blur') {
+      const bs = Math.max(W / blurImg.width, H / blurImg.height) * 1.15, b = place(blurImg.width, blurImg.height, W, H, bs, { x: 0.5, y: 0.5 });
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(blurImg, b.dx, b.dy, b.dw, b.dh);
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H);
+    }
+  }
+  const base = mode === 'cover' ? Math.max(W / img.width, H / img.height) : Math.min(W / img.width, H / img.height);
+  const p = place(img.width, img.height, W, H, base * zoom, f);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, p.dx, p.dy, p.dw, p.dh);
+  if (opts && opts.record) fmt.last = { ...p, W, H };
+
+  if (!fmt.textOn) return;
+  const pos = $('titlePos').value;
+  if ($('backdrop').checked) {
+    let g;
+    if (pos === 'center') { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, W, H); }
+    else {
+      g = pos === 'top' ? ctx.createLinearGradient(0, 0, 0, H * 0.5) : ctx.createLinearGradient(0, H, 0, H * 0.5);
+      g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+  }
+  const margin = Math.min(W, H) * 0.07;
+  if (logo) {
+    let lw = W * +$('logoSize').value / 100, lh = lw * logo.height / logo.width;
+    if (lh > H * 0.5) { lh = H * 0.5; lw = lh * logo.width / logo.height; }
+    const ly = pos === 'top' ? margin : pos === 'center' ? (H - lh) / 2 : H - margin - lh;
+    ctx.drawImage(logo, (W - lw) / 2, ly, lw, lh);
+    return;
+  }
+  const lines = $('title').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!lines.length) return;
+  const font = $('font').value, weight = font === 'Rubik' ? '800 ' : '';
+  const lineGap = font === 'Press Start 2P' ? 1.35 : 1.08;
+  let size = H * +$('titleSize').value / 100;
+  ctx.font = `${weight}${size}px "${font}", system-ui, sans-serif`;
+  const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+  const maxW = W - margin * 2;
+  if (widest > maxW) size *= maxW / widest;
+  const totalH = size * lineGap * (lines.length - 1) + size;
+  if (totalH > H - margin * 2) size *= (H - margin * 2) / totalH;
+  ctx.font = `${weight}${size}px "${font}", system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const blockH = size * lineGap * (lines.length - 1) + size;
+  const top = pos === 'top' ? margin : pos === 'center' ? (H - blockH) / 2 : H - margin - blockH;
+  const strokeW = size * +$('strokeW').value / 100;
+  lines.forEach((line, i) => {
+    const y = top + size / 2 + i * size * lineGap, x = W / 2;
+    if ($('shadow').checked) {
+      const [r, g, b] = hexToRgb($('shadowColor').value);
+      ctx.save();
+      ctx.shadowColor = `rgba(${r},${g},${b},.55)`; ctx.shadowBlur = size * 0.18; ctx.shadowOffsetY = size * 0.08;
+      ctx.fillStyle = $('strokeColor').value;
+      if (strokeW > 0) { ctx.lineWidth = strokeW; ctx.strokeStyle = $('strokeColor').value; ctx.strokeText(line, x, y); }
+      else ctx.fillText(line, x, y);
+      ctx.restore();
+    }
+    if (strokeW > 0) { ctx.lineWidth = strokeW; ctx.strokeStyle = $('strokeColor').value; ctx.strokeText(line, x, y); }
+    ctx.fillStyle = $('titleColor').value; ctx.fillText(line, x, y);
+  });
+}
+
+/* ---------- cards ---------- */
+function buildCards() {
+  const wrap = $('cards');
+  FORMATS.forEach(f => {
+    f.textOn = f.text; f.focus = null;
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `
+      <div class="pic"><canvas title="Click to re-center this size"></canvas></div>
+      <div class="head"><div><div class="grp"></div><div class="name"></div></div><div class="size"></div></div>
+      <div class="opts">
+        <label><input type="checkbox" class="inc"> Include</label>
+        <label><input type="checkbox" class="txt"> Title</label>
+        <span class="grow"></span>
+        <button class="linkbtn reset" hidden>Reset crop</button>
+        <button class="small dl">PNG</button>
+      </div>
+      <div class="note" hidden></div>`;
+    card.querySelector('.grp').textContent = f.group;
+    card.querySelector('.name').textContent = f.name;
+    card.querySelector('.size').textContent = `${f.w} × ${f.h}`;
+    if (f.note) { const n = card.querySelector('.note'); n.textContent = f.note; n.hidden = false; }
+    const inc = card.querySelector('.inc'), txt = card.querySelector('.txt');
+    inc.checked = f.on; txt.checked = f.textOn;
+    inc.onchange = () => { f.on = inc.checked; card.classList.toggle('off', !f.on); updateStats(); };
+    txt.onchange = () => { f.textOn = txt.checked; schedule(); };
+    card.querySelector('.dl').onclick = () => exportOne(f);
+    card.querySelector('.reset').onclick = () => { f.focus = null; schedule(); };
+    f.canvas = card.querySelector('canvas');
+    f.canvas.onclick = e => {
+      if (!img || !f.last) return;
+      const r = f.canvas.getBoundingClientRect(), L = f.last;
+      const cx = (e.clientX - r.left) * L.W / r.width, cy = (e.clientY - r.top) * L.H / r.height;
+      f.focus = { x: Math.min(1, Math.max(0, (cx - L.dx) / L.dw)), y: Math.min(1, Math.max(0, (cy - L.dy) / L.dh)) };
+      schedule();
+    };
+    f.card = card; f.inc = inc;
+    card.classList.toggle('off', !f.on);
+    wrap.append(card);
+  });
+  $('sizeTable').innerHTML = FORMATS.map(f => `<tr><td>${f.group}</td><td>${f.name}</td><td>${f.w} × ${f.h}</td></tr>`).join('');
+}
+
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(renderAll); }
+function renderAll() {
+  raf = 0;
+  drawThumb();
+  if (!img) return;
+  for (const f of FORMATS) {
+    const k = Math.min(1, 560 / f.w, 440 / f.h);
+    const W = Math.round(f.w * k), H = Math.round(f.h * k);
+    if (f.canvas.width !== W || f.canvas.height !== H) { f.canvas.width = W; f.canvas.height = H; }
+    drawFormat(f.canvas.getContext('2d'), W, H, f, { record: true });
+    f.card.querySelector('.reset').hidden = !f.focus;
+  }
+  updateStats();
+}
+function drawThumb() {
+  const c = $('srcThumb'), x = c.getContext('2d');
+  if (!img) { x.clearRect(0, 0, c.width, c.height); return; }
+  const W = 280, H = Math.round(W * img.height / img.width);
+  if (c.height !== H) c.height = H;
+  x.drawImage(img, 0, 0, W, H);
+  const fx = focus.x * W, fy = focus.y * H;
+  x.lineWidth = 2;
+  for (const [col, r] of [['rgba(0,0,0,.7)', 11], ['#5eead4', 9]]) {
+    x.strokeStyle = col; x.beginPath(); x.arc(fx, fy, r, 0, Math.PI * 2); x.stroke();
+  }
+  x.fillStyle = '#5eead4'; x.beginPath(); x.arc(fx, fy, 2.5, 0, Math.PI * 2); x.fill();
+}
+function updateStats() {
+  const n = FORMATS.filter(f => f.on).length;
+  $('stats').textContent = `${n} of ${FORMATS.length} sizes selected`;
+}
+
+/* ---------- export ---------- */
+const baseName = () => ($('baseName').value || 'game').replace(/[^\w-]+/g, '-') || 'game';
+function renderFull(f) {
+  const c = document.createElement('canvas'); c.width = f.w; c.height = f.h;
+  drawFormat(c.getContext('2d'), f.w, f.h, f);
+  return c;
+}
+const fileName = f => `${baseName()}_${f.id}_${f.w}x${f.h}.png`;
+const toBlob = c => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('PNG encoding failed')), 'image/png'));
+function download(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function exportOne(f) {
+  if (!img) return toast('Open your key art first.');
+  await fontsReady();
+  download(await toBlob(renderFull(f)), fileName(f));
+}
+
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [], central = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), name, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((s, a) => s + a.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+$('btnZip').onclick = async () => {
+  if (!img) return toast('Open your key art first.');
+  const list = FORMATS.filter(f => f.on);
+  if (!list.length) return toast('Select at least one size.');
+  const btn = $('btnZip'); btn.disabled = true;
+  try {
+    await fontsReady();
+    const files = [];
+    for (let i = 0; i < list.length; i++) {
+      btn.textContent = `Rendering ${i + 1} of ${list.length}…`;
+      const blob = await toBlob(renderFull(list[i]));
+      files.push({ name: fileName(list[i]), data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    download(makeZip(files), `${baseName()}_store-images.zip`);
+  } catch (e) { toast('Export failed: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Download selected sizes (ZIP)'; }
+};
+
+/* ---------- fonts ---------- */
+function fontsReady() {
+  const font = $('font').value, w = font === 'Rubik' ? '800 ' : '';
+  return document.fonts ? document.fonts.load(`${w}40px "${font}"`).catch(() => {}) : Promise.resolve();
+}
+
+/* ---------- demo ---------- */
+function makeDemo() {
+  const W = 1920, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const sky = x.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#2b1d6b'); sky.addColorStop(0.55, '#7a4cc2'); sky.addColorStop(1, '#f4a6c8');
+  x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${0.3 + (i % 5) / 8})`; x.fillRect((i * 397) % W, (i * 211) % 520, 4, 4); }
+  const hill = (base, amp, seed, col) => {
+    x.fillStyle = col; x.beginPath(); x.moveTo(0, H);
+    for (let px = 0; px <= W; px += 20) x.lineTo(px, base - amp * Math.sin(px / 260 + seed) - amp * 0.4 * Math.sin(px / 90 + seed));
+    x.lineTo(W, H); x.closePath(); x.fill();
+  };
+  hill(760, 70, 0.4, '#5d3aa0'); hill(860, 60, 2.1, '#3f2a80'); hill(960, 40, 4.0, '#2a1d5c');
+  // Platforms and coins
+  x.fillStyle = '#7ee08a'; x.fillRect(1250, 600, 360, 34); x.fillStyle = '#4a8f55'; x.fillRect(1250, 634, 360, 40);
+  x.fillStyle = '#7ee08a'; x.fillRect(250, 520, 260, 30); x.fillStyle = '#4a8f55'; x.fillRect(250, 550, 260, 34);
+  for (const [cx, cy] of [[1320, 540], [1430, 520], [1540, 540], [330, 460], [430, 460]]) {
+    x.fillStyle = '#ffd34d'; x.beginPath(); x.ellipse(cx, cy, 22, 28, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff2a8'; x.fillRect(cx - 4, cy - 14, 8, 28);
+  }
+  // Hero slime
+  x.save(); x.translate(900, 800); x.scale(4.2, 4.2);
+  const g = x.createLinearGradient(0, -60, 0, 0); g.addColorStop(0, '#7dd3fc'); g.addColorStop(1, '#0284c7');
+  x.beginPath(); x.moveTo(-42, 0); x.bezierCurveTo(-46, -66, 46, -66, 42, 0); x.closePath();
+  x.fillStyle = g; x.fill(); x.lineWidth = 4; x.strokeStyle = '#0c3b5e'; x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(-20, -36, 7, 4, -0.6, 0, Math.PI * 2); x.fill();
+  for (const ex of [-13, 13]) {
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(ex, -22, 7, 9, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#111'; x.beginPath(); x.arc(ex + 2, -21, 3.6, 0, Math.PI * 2); x.fill();
+  }
+  x.restore();
+  $('title').value = 'Slime Quest';
+  $('titlePos').value = 'top';
+  setKeyArt(c);
+  $('baseName').value = 'slime-quest';
+  focus = { x: 0.47, y: 0.62 };
+  schedule();
+}
+
+/* ---------- wiring ---------- */
+document.querySelectorAll('[data-r]').forEach(el => el.addEventListener('input', () => {
+  const o = $(el.id + 'Out'); if (o) o.textContent = el.value;
+  if (el.id === 'fitMode') $('bgRow').hidden = el.value !== 'color';
+  if (el.id === 'font') fontsReady().then(schedule);
+  schedule();
+}));
+document.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => {
+  const s = b.dataset.sel;
+  FORMATS.forEach(f => {
+    f.on = s === 'all' ? true : s === 'none' ? false : s === 'mobile' ? !!f.mobile : f.group === s;
+    f.inc.checked = f.on; f.card.classList.toggle('off', !f.on);
+  });
+  updateStats();
+});
+$('srcThumb').addEventListener('click', e => {
+  if (!img) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  focus = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  schedule();
+});
+$('file').addEventListener('change', e => { loadKeyArt(e.target.files[0]); e.target.value = ''; });
+$('logoFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  try { logo = toCanvas(await readImage(f)); $('logoRemove').hidden = false; $('logoSizeField').hidden = false; schedule(); }
+  catch (err) { toast(err.message); }
+});
+$('logoRemove').onclick = () => { logo = null; $('logoRemove').hidden = true; $('logoSizeField').hidden = true; schedule(); };
+$('btnDemo').onclick = makeDemo;
+window.addEventListener('paste', e => {
+  if (e.target.matches && e.target.matches('textarea,input')) return;
+  const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (it) loadKeyArt(it.getAsFile());
+});
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+window.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  const f = e.dataTransfer?.files?.[0]; if (f) loadKeyArt(f);
+});
+
+buildCards();
+updateStats();
+fontsReady().then(schedule);
+if (document.fonts) document.fonts.addEventListener('loadingdone', schedule);
+</script>
+</body>
+</html>
