@@ -5,9 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sprite Sheet Slicer &amp; Background Remover | Pixelbench</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="description" content="Turn AI-generated or messy sprite images into clean, game-ready sprite sheets. Remove backgrounds, auto-detect frames, snap to 32/64/128 grids, preview animations and export PNG, ZIP or JSON atlas. Runs 100% in your browser.">
+<meta name="description" content="Cut AI sprite sheets into clean, evenly sized frames. Removes the background, finds every frame and exports PNG, ZIP or JSON. Free, in your browser.">
 <meta property="og:title" content="Sprite Sheet Slicer & Cleaner | Pixelbench">
 <meta property="og:description" content="Clean AI sprite art into game-ready sprite sheets in seconds. Free, private, in-browser.">
+<link rel="canonical" href="https://mayurjp.github.io/pixelbench/sprite-slicer/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mayurjp.github.io/pixelbench/sprite-slicer/">
+<meta property="og:site_name" content="Pixelbench">
+<meta property="og:image" content="https://mayurjp.github.io/pixelbench/sprite-slicer/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sprite Sheet Slicer turning AI sprite art into a clean sprite sheet">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e1015">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sprite Sheet Slicer", "url": "https://mayurjp.github.io/pixelbench/sprite-slicer/", "description": "Cut AI sprite sheets into clean, evenly sized frames. Removes the background, finds every frame and exports PNG, ZIP or JSON. Free, in your browser.", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "image": "https://mayurjp.github.io/pixelbench/sprite-slicer/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
 :root{
   --bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;
@@ -27,7 +38,10 @@ button,select,input{font:inherit;color:inherit}
 .about a{color:var(--accent)}
 .logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--accent-ink);font-size:16px}
 .tag{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:1px 7px}
-.top-actions{display:flex;gap:8px}
+.top-actions{display:flex;gap:8px;flex:none}
+.top-actions button{white-space:nowrap}
+@media(max-width:480px){.top{gap:10px;padding:0 12px}.top-actions{gap:6px}.top-actions button{padding:7px 10px;font-size:13px}}
+@media(max-width:380px){.brand{font-size:0;gap:0}}
 .btn,button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover,button:hover{border-color:#3a4150}
 .primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
@@ -92,15 +106,19 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   .stage{min-height:60vh;order:-1}
   .controls,.right{border:0;border-top:1px solid var(--line)}
 }
+
+.more-tools{margin:12px 0 0;line-height:1.9;text-align:inherit}
+.more-tools a{color:inherit;font-weight:600;text-underline-offset:2px}
+.more-tools span{white-space:nowrap}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><span class="logo">▦</span>Pixelbench</a>
+  <a class="brand" href="../"><span class="logo">▦</span>Pixelbench</a>
   <nav>
-    <a href="../sprite-slicer/index.html" aria-current="page">Sprite Slicer</a>
-    <a href="../pixel-art/index.html">Pixel Art Converter</a>
-    <a href="../store-images/index.html">Store Image Kit</a>
+    <a href="../sprite-slicer/" aria-current="page">Sprite Slicer</a>
+    <a href="../pixel-art/">Pixel Art Converter</a>
+    <a href="../store-images/">Store Image Kit</a>
   </nav>
   <div class="top-actions">
     <button id="btnDemo">Try demo sheet</button>
@@ -277,9 +295,9 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   <details><summary>Some of the background is still visible around my sprite.</summary><p>Raise the tolerance slider, or click <i>Pick from image</i> and click the leftover color. JPG images often have a slightly noisy background, which needs a higher tolerance.</p></details>
   <details><summary>Part of my sprite was erased.</summary><p>Keep the mode on "Only areas touching the edges" and lower the tolerance. That mode only removes background connected to the image border, so matching colors inside the sprite are kept.</p></details>
   <details><summary>A sword or effect got split into its own frame.</summary><p>Raise <i>Merge parts closer than</i> until the pieces join, or click the extra box in the image to leave it out.</p></details>
-  <p>Want a retro look? Run your art through the <a href="../pixel-art/index.html">Pixel Art Converter</a> first to shrink it onto a true pixel grid with a matching palette.</p>
+  <p>Want a retro look? Run your art through the <a href="../pixel-art/">Pixel Art Converter</a> first to shrink it onto a true pixel grid with a matching palette.</p>
 </section>
-<footer>Pixelbench · free tools for game makers · runs entirely in your browser</footer>
+<footer>Pixelbench · free tools for game makers · runs entirely in your browser<nav class="more-tools" aria-label="More free tools">More free tools: <span><a href="https://mayurjp.github.io/through-ball/">Through Ball</a> · daily football puzzle</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/">Chalkline</a> · football tactics board</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/lineup/">Lineup maker</a> · starting XI graphics</span> &nbsp; <span><a href="https://mayurjp.github.io/two-paths/">Two Paths</a> · debt vs investing</span> &nbsp; <span><a href="https://mayurjp.github.io/sweepy/">Sweepy</a> · photo declutterer</span> &nbsp; <span><a href="https://mayurjp.github.io/tidyfiles/">TidyFiles</a> · bulk file renamer</span></nav></footer>
 
 <div class="toast" id="toast"></div>
 

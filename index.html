@@ -3,9 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pixelbench: Free Sprite, Pixel Art &amp; Store Image Tools for Game Makers</title>
+<title>Free Sprite &amp; Pixel Art Tools for Game Makers | Pixelbench</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Free browser tools for indie game makers: slice AI sprite sheets into clean frames, and turn any image into pixel art with retro palettes, and make every store icon and thumbnail size from one image. No sign-up, no uploads.">
+<meta name="description" content="Free browser tools for game makers: slice AI sprite sheets, turn images into pixel art and export every store icon and thumbnail size. No sign-up.">
+<meta property="og:title" content="Free Sprite &amp; Pixel Art Tools for Game Makers | Pixelbench">
+<meta property="og:description" content="Free browser tools for indie game makers: slice AI sprite sheets into clean frames, and turn any image into pixel art with retro palettes, and make every store icon and thumbnail size from one image. No sign-up, no uploads.">
+<link rel="canonical" href="https://mayurjp.github.io/pixelbench/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mayurjp.github.io/pixelbench/">
+<meta property="og:site_name" content="Pixelbench">
+<meta property="og:image" content="https://mayurjp.github.io/pixelbench/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixelbench: free sprite and pixel art tools for game makers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e1015">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pixelbench", "url": "https://mayurjp.github.io/pixelbench/", "description": "Free browser tools for game makers: slice AI sprite sheets, turn images into pixel art and export every store icon and thumbnail size. No sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "image": "https://mayurjp.github.io/pixelbench/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
 :root{--bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;--accent:#5eead4;--accent-ink:#06201c}
 *{box-sizing:border-box}
@@ -35,15 +48,19 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 16px}
 .why span{color:var(--muted);font-size:15px}
 footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var(--muted);font-size:13px}
 @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:40px}.top nav{display:none}}
+
+.more-tools{margin:12px 0 0;line-height:1.9;text-align:inherit}
+.more-tools a{color:inherit;font-weight:600;text-underline-offset:2px}
+.more-tools span{white-space:nowrap}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><span class="logo">▦</span>Pixelbench</a>
+  <a class="brand" href="./"><span class="logo">▦</span>Pixelbench</a>
   <nav>
-    <a href="sprite-slicer/index.html">Sprite Slicer</a>
-    <a href="pixel-art/index.html">Pixel Art Converter</a>
-    <a href="store-images/index.html">Store Image Kit</a>
+    <a href="sprite-slicer/">Sprite Slicer</a>
+    <a href="pixel-art/">Pixel Art Converter</a>
+    <a href="store-images/">Store Image Kit</a>
   </nav>
 </header>
 
@@ -51,13 +68,13 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   <div>
     <h1>Free sprite and pixel art tools for game makers</h1>
     <p class="lead">Turn AI art and photos into game-ready sprites in seconds. Everything runs in your browser: no sign-up, no uploads, no waiting.</p>
-    <a class="cta" href="sprite-slicer/index.html">Open the Sprite Slicer</a>
+    <a class="cta" href="sprite-slicer/">Open the Sprite Slicer</a>
   </div>
   <canvas class="art" id="art" width="96" height="64" aria-label="Pixel art landscape"></canvas>
 </section>
 
 <section class="tools">
-  <a class="tool" href="sprite-slicer/index.html">
+  <a class="tool" href="sprite-slicer/">
     <h2>Sprite Sheet Slicer</h2>
     <p>Clean up AI-generated sprite sheets and cut them into evenly sized frames.</p>
     <ul>
@@ -68,7 +85,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
     </ul>
     <span class="go">Open tool →</span>
   </a>
-  <a class="tool" href="pixel-art/index.html">
+  <a class="tool" href="pixel-art/">
     <h2>Pixel Art Converter</h2>
     <p>Turn any photo or illustration into crisp pixel art.</p>
     <ul>
@@ -79,7 +96,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
     </ul>
     <span class="go">Open tool →</span>
   </a>
-  <a class="tool" href="store-images/index.html">
+  <a class="tool" href="store-images/">
     <h2>Store Image Kit</h2>
     <p>Make every icon and thumbnail your game needs from one piece of key art.</p>
     <ul>
@@ -98,7 +115,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   <div><b>Instant</b><span>No accounts or queues. Drop an image and see the result while you move the sliders.</span></div>
 </section>
 
-<footer>Pixelbench · free tools for game makers</footer>
+<footer>Pixelbench · free tools for game makers<nav class="more-tools" aria-label="More free tools">More free tools: <span><a href="https://mayurjp.github.io/through-ball/">Through Ball</a> · daily football puzzle</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/">Chalkline</a> · football tactics board</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/lineup/">Lineup maker</a> · starting XI graphics</span> &nbsp; <span><a href="https://mayurjp.github.io/two-paths/">Two Paths</a> · debt vs investing</span> &nbsp; <span><a href="https://mayurjp.github.io/sweepy/">Sweepy</a> · photo declutterer</span> &nbsp; <span><a href="https://mayurjp.github.io/tidyfiles/">TidyFiles</a> · bulk file renamer</span></nav></footer>
 
 <script>
 {

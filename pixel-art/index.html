@@ -3,11 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pixel Art Converter: Turn Any Image into Pixel Art | Pixelbench</title>
+<title>Pixel Art Converter: Image to Pixel Art Online | Pixelbench</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="description" content="Free pixel art converter. Turn photos or AI images into crisp pixel art with custom size, automatic or retro palettes (PICO-8, Sweetie 16, 4-color green), dithering, and PNG and palette export. Runs 100% in your browser.">
+<meta name="description" content="Turn any photo or drawing into crisp pixel art. Choose a size, a palette like PICO-8 and dithering, then export PNG and palette files. Free, no sign-up.">
 <meta property="og:title" content="Pixel Art Converter | Pixelbench">
 <meta property="og:description" content="Turn any image into game-ready pixel art. Free, private, in-browser.">
+<link rel="canonical" href="https://mayurjp.github.io/pixelbench/pixel-art/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mayurjp.github.io/pixelbench/pixel-art/">
+<meta property="og:site_name" content="Pixelbench">
+<meta property="og:image" content="https://mayurjp.github.io/pixelbench/pixel-art/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sunset photo converted into pixel art">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e1015">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pixel Art Converter", "url": "https://mayurjp.github.io/pixelbench/pixel-art/", "description": "Turn any photo or drawing into crisp pixel art. Choose a size, a palette like PICO-8 and dithering, then export PNG and palette files. Free, no sign-up.", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "image": "https://mayurjp.github.io/pixelbench/pixel-art/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <style>
 :root{
   --bg:#0e1015;--panel:#161920;--panel2:#1c2029;--line:#272c37;--text:#e7e9ef;--muted:#8d95a8;
@@ -26,7 +37,10 @@ a{color:var(--accent)}
 .top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
 .top nav a:hover{color:var(--text)}
 .top nav a[aria-current]{color:var(--text);background:var(--panel2)}
-.top-actions{display:flex;gap:8px}
+.top-actions{display:flex;gap:8px;flex:none}
+.top-actions button{white-space:nowrap}
+@media(max-width:480px){.top{gap:10px;padding:0 12px}.top-actions{gap:6px}.top-actions button{padding:7px 10px;font-size:13px}}
+@media(max-width:380px){.brand{font-size:0;gap:0}}
 .btn,button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover,button:hover{border-color:#3a4150}
 .primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
@@ -82,15 +96,19 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   .stage{min-height:60vh;order:-1}
   .panel{border:0;border-top:1px solid var(--line)}
 }
+
+.more-tools{margin:12px 0 0;line-height:1.9;text-align:inherit}
+.more-tools a{color:inherit;font-weight:600;text-underline-offset:2px}
+.more-tools span{white-space:nowrap}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><span class="logo">▦</span>Pixelbench</a>
+  <a class="brand" href="../"><span class="logo">▦</span>Pixelbench</a>
   <nav>
-    <a href="../sprite-slicer/index.html">Sprite Slicer</a>
-    <a href="../pixel-art/index.html" aria-current="page">Pixel Art Converter</a>
-    <a href="../store-images/index.html">Store Image Kit</a>
+    <a href="../sprite-slicer/">Sprite Slicer</a>
+    <a href="../pixel-art/" aria-current="page">Pixel Art Converter</a>
+    <a href="../store-images/">Store Image Kit</a>
   </nav>
   <div class="top-actions">
     <button id="btnDemo">Try demo image</button>
@@ -214,9 +232,9 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   <details><summary>Why does my result look muddy?</summary><p>Small sizes lose detail. Try a larger width, raise contrast, or switch the downscale mode to center sample for crisper edges.</p></details>
   <details><summary>Can I use my own palette?</summary><p>Yes. Choose Custom and paste any list of hex codes, for example one copied from a palette site.</p></details>
   <details><summary>Does it keep transparency?</summary><p>Yes. Pixels below the alpha threshold become fully transparent, and everything else becomes solid, which is what most pixel-art engines expect.</p></details>
-  <p>Making sprite sheets? Try the <a href="../sprite-slicer/index.html">Sprite Sheet Slicer</a> to cut AI art into clean, game-ready frames.</p>
+  <p>Making sprite sheets? Try the <a href="../sprite-slicer/">Sprite Sheet Slicer</a> to cut AI art into clean, game-ready frames.</p>
 </section>
-<footer>Pixelbench · free tools for game makers · runs entirely in your browser</footer>
+<footer>Pixelbench · free tools for game makers · runs entirely in your browser<nav class="more-tools" aria-label="More free tools">More free tools: <span><a href="https://mayurjp.github.io/through-ball/">Through Ball</a> · daily football puzzle</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/">Chalkline</a> · football tactics board</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/lineup/">Lineup maker</a> · starting XI graphics</span> &nbsp; <span><a href="https://mayurjp.github.io/two-paths/">Two Paths</a> · debt vs investing</span> &nbsp; <span><a href="https://mayurjp.github.io/sweepy/">Sweepy</a> · photo declutterer</span> &nbsp; <span><a href="https://mayurjp.github.io/tidyfiles/">TidyFiles</a> · bulk file renamer</span></nav></footer>
 
 <div class="toast" id="toast"></div>
 

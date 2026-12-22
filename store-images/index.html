@@ -3,11 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Game Store Image Kit: Every Icon &amp; Thumbnail Size from One Image | Pixelbench</title>
+<title>Steam, Roblox &amp; itch.io Store Image Maker | Pixelbench</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="description" content="Make your game's icons, thumbnails and store capsules for Roblox, Steam, itch.io, Google Play, the App Store and YouTube from one image. Add your title, adjust each crop, and download every size in one ZIP. Free and in-browser.">
+<meta name="description" content="Make every game store icon and thumbnail from one image: Roblox, Steam capsules, itch.io, Google Play, App Store and YouTube, in one ZIP. Free.">
 <meta property="og:title" content="Game Store Image Kit | Pixelbench">
 <meta property="og:description" content="One image in, every store icon and thumbnail size out. Free, private, in-browser.">
+<link rel="canonical" href="https://mayurjp.github.io/pixelbench/store-images/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mayurjp.github.io/pixelbench/store-images/">
+<meta property="og:site_name" content="Pixelbench">
+<meta property="og:image" content="https://mayurjp.github.io/pixelbench/store-images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One key art image turned into Roblox, Steam and itch.io store images">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e1015">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Game Store Image Kit", "url": "https://mayurjp.github.io/pixelbench/store-images/", "description": "Make every game store icon and thumbnail from one image: Roblox, Steam capsules, itch.io, Google Play, App Store and YouTube, in one ZIP. Free.", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "image": "https://mayurjp.github.io/pixelbench/store-images/og.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Lilita+One&family=Luckiest+Guy&family=Press+Start+2P&family=Rubik:wght@800&display=swap" rel="stylesheet">
@@ -29,7 +40,10 @@ a{color:var(--accent)}
 .top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px}
 .top nav a:hover{color:var(--text)}
 .top nav a[aria-current]{color:var(--text);background:var(--panel2)}
-.top-actions{display:flex;gap:8px}
+.top-actions{display:flex;gap:8px;flex:none}
+.top-actions button{white-space:nowrap}
+@media(max-width:480px){.top{gap:10px;padding:0 12px}.top-actions{gap:6px}.top-actions button{padding:7px 10px;font-size:13px}}
+@media(max-width:380px){.brand{font-size:0;gap:0}}
 .btn,button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover,button:hover{border-color:#3a4150}
 .primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
@@ -70,6 +84,7 @@ input[type=color]{width:38px;height:30px;padding:0 2px;border:1px solid var(--li
 .card .opts .grow{flex:1}
 .card .note{font-size:11.5px;color:var(--muted)}
 .linkbtn{background:none;border:0;padding:0;color:var(--accent);font-size:12px;cursor:pointer}
+.cards:not(.loaded)>.card{display:none}
 .empty{position:absolute;inset:16px;border:2px dashed var(--line);border-radius:14px;display:grid;place-content:center;text-align:center;gap:10px;color:var(--muted);z-index:1;background:var(--bg)}
 .empty strong{color:var(--text);font-size:18px}
 body.dragging .empty{border-color:var(--accent)}
@@ -90,15 +105,19 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   .stage{min-height:70vh;order:-1}
   .panel{border:0;border-top:1px solid var(--line)}
 }
+
+.more-tools{margin:12px 0 0;line-height:1.9;text-align:inherit}
+.more-tools a{color:inherit;font-weight:600;text-underline-offset:2px}
+.more-tools span{white-space:nowrap}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><span class="logo">▦</span>Pixelbench</a>
+  <a class="brand" href="../"><span class="logo">▦</span>Pixelbench</a>
   <nav>
-    <a href="../sprite-slicer/index.html">Sprite Slicer</a>
-    <a href="../pixel-art/index.html">Pixel Art Converter</a>
-    <a href="../store-images/index.html" aria-current="page">Store Image Kit</a>
+    <a href="../sprite-slicer/">Sprite Slicer</a>
+    <a href="../pixel-art/">Pixel Art Converter</a>
+    <a href="../store-images/" aria-current="page">Store Image Kit</a>
   </nav>
   <div class="top-actions">
     <button id="btnDemo">Try demo art</button>
@@ -206,9 +225,9 @@ footer{border-top:1px solid var(--line);text-align:center;padding:20px;color:var
   <details><summary>Why is the title turned off on some sizes?</summary><p>Small icons are hard to read with text on them, and Steam's library hero image must not contain any text or logo. You can turn the title on or off for each size.</p></details>
   <details><summary>Part of my character is cropped off.</summary><p>Click the spot you want to keep in the key art preview, or click inside a single size's preview to re-center just that one. You can also switch to "Fit whole image" so nothing is cropped.</p></details>
   <details><summary>Is anything uploaded?</summary><p>No. Your images are processed on your device and never sent anywhere.</p></details>
-  <p>Need sprites too? Try the <a href="../sprite-slicer/index.html">Sprite Sheet Slicer</a> or the <a href="../pixel-art/index.html">Pixel Art Converter</a>.</p>
+  <p>Need sprites too? Try the <a href="../sprite-slicer/">Sprite Sheet Slicer</a> or the <a href="../pixel-art/">Pixel Art Converter</a>.</p>
 </section>
-<footer>Pixelbench · free tools for game makers · runs entirely in your browser</footer>
+<footer>Pixelbench · free tools for game makers · runs entirely in your browser<nav class="more-tools" aria-label="More free tools">More free tools: <span><a href="https://mayurjp.github.io/through-ball/">Through Ball</a> · daily football puzzle</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/">Chalkline</a> · football tactics board</span> &nbsp; <span><a href="https://mayurjp.github.io/chalkline/lineup/">Lineup maker</a> · starting XI graphics</span> &nbsp; <span><a href="https://mayurjp.github.io/two-paths/">Two Paths</a> · debt vs investing</span> &nbsp; <span><a href="https://mayurjp.github.io/sweepy/">Sweepy</a> · photo declutterer</span> &nbsp; <span><a href="https://mayurjp.github.io/tidyfiles/">TidyFiles</a> · bulk file renamer</span></nav></footer>
 
 <div class="toast" id="toast"></div>
 
@@ -272,6 +291,7 @@ function setKeyArt(c, name) {
   FORMATS.forEach(f => f.focus = null);
   if (name) $('baseName').value = name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-').toLowerCase().slice(0, 40) || 'game';
   $('empty').hidden = true;
+  $('cards').classList.add('loaded');
   if (c.width < 1920 || c.height < 1080) toast(`Key art is ${c.width} × ${c.height}. Large sizes will be upscaled, so use a bigger image for the sharpest results.`);
   schedule();
 }
